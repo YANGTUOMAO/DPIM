@@ -1,0 +1,48 @@
+# Environments and runtime artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.runtime/
+.cache/
+*.log
+*.lock
+
+# Credentials and local legacy files containing embedded credentials
+.env
+.env.*
+api_key.txt
+/lasm/qwen25_7b/audio/eval_normal_api.py
+/lasm/qwen25_7b/text/eval_normal_api.py
+/lasm/qwen25_7b/vision/eval_normal_api.py
+/lasm/qwen25_7b/text/test_api.py
+/data/preparation/generate_audio.py
+/data/preparation/generate_audio_bowen.py
+/data/preparation/test_fish.py
+
+# Checkpoints, activations, and judgment caches
+*.pt
+*.pth
+*.safetensors
+*.sqlite3*
+
+# Data and generated outputs
+*.wav
+*.mp3
+*.mp4
+*.zip
+*.csv
+*.tsv
+*.jsonl
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.pptx
+**/question/
+**/outputs/
+**/images/
+**/results/
+**/beta_results/
+/data/**/*.json
+/data/**/*.txt
+/visualization/layers.md

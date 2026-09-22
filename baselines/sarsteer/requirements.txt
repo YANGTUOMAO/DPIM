@@ -1,0 +1,35 @@
+# Core deep learning
+torch>=2.3.0
+torchaudio>=2.3.0
+transformers>=4.46.0
+accelerate>=0.26.0
+peft>=0.8.0
+
+# Audio processing
+librosa>=0.10.0
+soundfile>=0.12.0
+
+# Scientific computing
+numpy>=1.26.0
+scipy>=1.12.0
+scikit-learn>=1.4.0
+matplotlib>=3.8.0
+
+# Utilities
+tqdm>=4.66.0
+openai>=1.20.0
+requests>=2.31.0
+func_timeout>=4.3.5
+bitsandbytes>=0.41.0
+
+# Kimi Audio third-party dependency
+# Install manually: see third_party/kimia_infer/
+
+# representation-itl (for ICA-based analysis)
+# Install via: pip install -e git+https://github.com/uk-cliplab/representation-itl.git@e5d8a125ca5adb76b1d148a567ceefbb81372c28#egg=representation_itl
+
+# Optional: Qwen2.5-Omni support
+# qwen-omni-utils>=0.0.8
+
+# Optional: Qwen2.5-VL support
+# qwen-vl-utils>=0.0.14

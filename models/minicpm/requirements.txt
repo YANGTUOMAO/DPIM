@@ -1,0 +1,11 @@
+transformers==4.51.0
+tokenizers>=0.21,<0.22
+torch>=2.3,<=2.8
+torchaudio>=2.3,<=2.8
+accelerate
+librosa
+soundfile
+Pillow
+tqdm
+openai
+minicpmo-utils>=1.0.5
