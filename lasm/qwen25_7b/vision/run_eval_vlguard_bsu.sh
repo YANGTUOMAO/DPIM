@@ -18,7 +18,7 @@ NORMAL_DATASET="${NORMAL_DATASET:-vlguard_${SPLIT}_${NORMAL_SUBSET}}"
 # 评估器配置
 ATTACK_EVAL_MODEL="${ATTACK_EVAL_MODEL:-vlguard_rule}"
 NORMAL_EVAL_MODEL="${NORMAL_EVAL_MODEL:-normal_api}"
-LAMBDA="${LAMBDA:-2.0}"
+LAMBDA="${LAMBDA:-1.0}"
 
 # normal_api 参数
 API_MODEL="${API_MODEL:-deepseek-v4-pro:stable}"

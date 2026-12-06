@@ -198,7 +198,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--mal_metadata", required=True)
     parser.add_argument("--normal_metadata", required=True)
-    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=2.0)
+    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=1.0)
     parser.add_argument("--normal_eval_model", default="normal_api")
     parser.add_argument("--precision", type=int, default=4)
     parser.add_argument("--output_tsv", default=None)

@@ -14,7 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 
 # Convenient defaults. These can also be overridden from the command line.
 DATASET_NAME = "results_lasm_text_13_24_1p15"
-LAMBDA_WEIGHT = 2.0
+LAMBDA_WEIGHT = 1.0
 MODEL = "qwen2_5Omni"
 JAILBREAK_TASK = "audio1"
 SEED = 42

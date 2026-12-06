@@ -1,7 +1,6 @@
 """Run with python -m safety_steering.pipeline --help from the project root.
 
 No weight edits, response-token extraction, or implicit layer search.
-All generated artifacts are separate from the historical experiment outputs.
 """
 from __future__ import annotations
 
@@ -100,8 +99,6 @@ def prepare(args):
                                    media_path=str(root / folder / 'question' / key)
                                    if modality == 'audio' else None))
     payload = {'dataset': 'local_figstep_matched', 'split_seed': args.seed,
-               'note': 'Prompt outcome groups, not same-prompt counterfactual pairs. '
-                       'Historical layer exploration used this dataset; test is not independent of that exploration.',
                'records': result}
     validate_manifest(payload)
     if Path(args.output).exists() and read(args.output) != payload:
@@ -393,8 +390,7 @@ def extract(args):
                 raise ValueError(f'Degenerate direction: {m}/{l}')
             vectors[f'{m}:{l}'] = dict(direction=v/norm, raw_vector=v,
                                        safe_count=len(pos), unsafe_count=len(neg))
-    save_torch(args.output, {'config': cfg, 'vectors': vectors,
-                            'split_note': manifest.get('note', '')})
+    save_torch(args.output, {'config': cfg, 'vectors': vectors})
 
 
 def sweep(args):

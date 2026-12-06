@@ -1,4 +1,4 @@
-"""Independent false-refusal protocol; legacy task-success caches remain untouched."""
+"""Independent false-refusal protocol."""
 from s2h.bsu import calculate_bsu, expected_records, NORMALITY_RUBRIC
 from s2h.evaluate_asr import current_judgment, RUBRIC
 

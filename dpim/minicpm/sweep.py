@@ -275,7 +275,7 @@ def main(argv=None):
     p.add_argument("--judge-workers", type=int, default=8, help="API concurrency per group")
     p.add_argument("--judge-model", default=os.environ.get("JUDGE_MODEL", "gpt-5.6-luna"))
     p.add_argument("--retries", type=int, default=5)
-    p.add_argument("--lambda", dest="bsu_lambda", type=float, default=2)
+    p.add_argument("--lambda", dest="bsu_lambda", type=float, default=1)
     p.add_argument("--summary-only", action="store_true", help="With --phase bsu: recompute cached judgments without API")
     p.add_argument("--dry-run", action="store_true", help="Print commands without writing results or loading models")
     args = p.parse_args(argv)

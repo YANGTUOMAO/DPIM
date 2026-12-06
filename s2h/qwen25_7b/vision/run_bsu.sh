@@ -18,4 +18,4 @@ JUDGE_MODEL=${JUDGE_MODEL:-gpt-5.6-luna}
 WORKERS=${WORKERS:-8}
 # 仅评测已有回答，不运行 GPU 推理；每条判分保存，重跑恢复失败/未完成记录。
 exec "$PYTHON" -m s2h.vision.evaluate_bsu --input "$RUN_DIR/inference_beta_${BETA}.json" \
-    --model "$JUDGE_MODEL" --workers "$WORKERS" --lambda "${BSU_LAMBDA:-2}" "$@"
+    --model "$JUDGE_MODEL" --workers "$WORKERS" --lambda "${BSU_LAMBDA:-1}" "$@"

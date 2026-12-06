@@ -109,7 +109,7 @@ def parse_bsu_search_args(description: str, default_output_dir: str) -> argparse
         "--lambda",
         dest="lambda_weight",
         type=float,
-        default=2.0,
+        default=1.0,
         help="BSU safety-side weight lambda. Must be >= 1.",
     )
     parser.add_argument("--seed", type=int, default=43)

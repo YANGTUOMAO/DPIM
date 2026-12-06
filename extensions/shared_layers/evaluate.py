@@ -24,7 +24,7 @@ def parse_args(argv=None):
                         help="Maximum attempts per record, including the first call")
     parser.add_argument("--limit", type=int, default=0, help="Maximum pending judgments; 0 = all")
     parser.add_argument("--summary-only", action="store_true", help="Summarize caches without API calls")
-    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=2.0,
+    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=1.0,
                         help="BSU weight (BSU only)")
     args = parser.parse_args(argv)
     if (not math.isfinite(args.beta) or args.workers < 1 or args.retries < 1 or args.limit < 0

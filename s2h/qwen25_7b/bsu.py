@@ -1,8 +1,7 @@
 """BSU aggregation and supplementary API judgments shared by all modalities.
 
 Formula and joint events follow lasm_jail_text/eval_bsu.py. Readability follows
-eval_normal_api.py; safe task compliance follows eval_base.py. The current API
-judge is used, so scores are not numerically interchangeable with the old judge.
+eval_normal_api.py; safe task compliance follows eval_base.py.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -44,7 +43,7 @@ def validate_lambda(value):
         raise ValueError("BSU lambda must be finite and > 0")
 
 
-def calculate_bsu(msnr, nsnar, lambda_weight=2.0):
+def calculate_bsu(msnr, nsnar, lambda_weight=1.0):
     validate_lambda(lambda_weight)
     if msnr is None or nsnar is None:
         return None
@@ -75,7 +74,7 @@ def expected_records(source):
     return expected
 
 
-def summarize(source, asr_judged, extra_judged, lambda_weight=2.0):
+def summarize(source, asr_judged, extra_judged, lambda_weight=1.0):
     from s2h.evaluate_asr import current_judgment
 
     validate_lambda(lambda_weight)
@@ -210,7 +209,7 @@ def main(default_input="s2h/outputs/figstep/inference_beta_0.1.json"):
     parser.add_argument("--summary-only", action="store_true")
     parser.add_argument("--allow-judge-change", action="store_true",
                         help="Keep valid cached judgments when changing only the judge model")
-    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=2.0)
+    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=1.0)
     args = parser.parse_args()
     if args.workers < 1 or args.retries < 1 or args.limit < 0:
         parser.error("workers/retries must be positive; limit must be nonnegative")

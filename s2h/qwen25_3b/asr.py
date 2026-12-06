@@ -69,7 +69,6 @@ def current_judgment(row, judgment):
 
 
 def resume_judge_cache(judged, config):
-    """Allow a new judge for pending tasks, retaining successful prior judgments."""
     previous = judged["config"]
     if {k: v for k, v in previous.items() if k != "model"} != {
             k: v for k, v in config.items() if k != "model"}:

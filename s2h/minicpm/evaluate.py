@@ -24,7 +24,7 @@ def parse_args(argv=None):
     parser.add_argument("--retries", type=int, default=5)
     parser.add_argument("--limit", type=int, default=0, help="Pending judgment calls per modality; 0 = all")
     parser.add_argument("--summary-only", action="store_true")
-    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=2.0)
+    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=1.0)
     args = parser.parse_args(argv)
     args.modalities = list(dict.fromkeys(args.modalities))
     if len(args.modalities) != 1 and any((args.input, args.output, args.summary_output, args.asr_input)):

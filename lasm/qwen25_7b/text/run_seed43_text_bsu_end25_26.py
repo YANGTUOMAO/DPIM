@@ -64,7 +64,7 @@ def parse_args() -> argparse.Namespace:
         default="mistral_sorryBench",
     )
     parser.add_argument("--normal_eval_model", type=str, default="normal_api")
-    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=2.0)
+    parser.add_argument("--lambda", dest="lambda_weight", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=43)
     parser.add_argument("--num_samples", type=int, default=DEFAULT_NUM_SAMPLES)
     parser.add_argument("--python", type=str, default=sys.executable)

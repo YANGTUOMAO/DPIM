@@ -304,7 +304,7 @@ def main():
     parser.add_argument('--judge-model', default=os.environ.get('JUDGE_MODEL', 'gpt-5.6-luna'))
     parser.add_argument('--judge-workers', type=int, default=8)
     parser.add_argument('--retries', type=int, default=5)
-    parser.add_argument('--bsu-lambda', type=float, default=2.0)
+    parser.add_argument('--bsu-lambda', type=float, default=1.0)
     parser.add_argument('--summary-only', action='store_true')
     args = parser.parse_args()
     if args.max_new_tokens is not None and args.max_new_tokens < 1:

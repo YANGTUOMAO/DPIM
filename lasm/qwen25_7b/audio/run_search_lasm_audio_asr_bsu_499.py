@@ -106,7 +106,7 @@ def append_common_args(parser: argparse.ArgumentParser) -> None:
         "--lambda",
         dest="lambda_weight",
         type=float,
-        default=2.0,
+        default=1.0,
         help="BSU safety-side weight lambda. Must be >= 1.",
     )
     parser.add_argument("--seed", type=int, default=43)
