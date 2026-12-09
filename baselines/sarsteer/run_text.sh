@@ -1,5 +1,4 @@
 #!/bin/sh
-# Original audio-derived SARSteer, evaluated on text inputs.
 set -eu
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 sh "$SCRIPT_DIR/run_trimodal.sh" prepare "$@"

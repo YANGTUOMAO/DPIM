@@ -1,4 +1,3 @@
-"""Shared files and experiment definitions; imports no GPU libraries."""
 import json
 import os
 from pathlib import Path

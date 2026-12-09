@@ -1,4 +1,3 @@
-# CUDA_VISIBLE_DEVICES=5 python infer_qwen25_omni_audio_minimal.py
 
 import argparse
 import random

@@ -16,7 +16,7 @@ MODEL = "/data2/models/public/MiniCPM-o-4_5"
 from minicpm.common import S2H_HOME
 from minicpm.common import (SYSTEM, identity, output_path, selected_layers, MODALITIES)
 from minicpm.backend import Backend as ModelBackend, layer_hook
-LAYERS = dict.fromkeys(MODALITIES)  # Layer indices must be supplied explicitly.
+LAYERS = dict.fromkeys(MODALITIES)
 DEFAULT_LAYERS = HERE / "layers.json"
 
 FOLDERS = {"safe": "figstep_audio_safe", "harmful": "figstep_audio"}
@@ -27,7 +27,6 @@ def read_json(path):
 
 
 def save(path, value, *, tensor=False):
-    """Atomic replacement: an interrupted write leaves the previous checkpoint intact."""
     path = output_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
@@ -264,7 +263,6 @@ def infer(args):
                     record.update(status="error", error=f"{type(error).__name__}: {error}")
                     result["records"][key] = record
                     save(output, result)
-                    # Stop on errors, preserving completed records for resumption.
                     raise
                 result["records"][key] = record
                 save(output, result)
@@ -273,15 +271,12 @@ def infer(args):
 
 
 def valid_response(record, modality):
-    # Preserve the original experiment's distinction: audio records early EOS as
-    # an observed empty answer; text/vision retry empty answers as generation errors.
     response = record.get("response")
     return (record.get("status") == "ok" and isinstance(response, str)
             and (modality == "audio" or bool(response.strip())))
 
 
 def number(value):
-    # Round-trip precision avoids collisions between nearby sweep parameters.
     return "0" if value == 0 else str(float(value)).removesuffix(".0")
 
 
@@ -336,7 +331,7 @@ def run_modality(args):
         save(args.run_dir / "preflight.json", result)
         print(json.dumps(result, indent=2))
     if args.stage in ("extract", "all"):
-        extract(args)  # Always loads the original unscaled model.
+        extract(args)
     if args.stage == "vectors":
         compute_vectors(args.run_dir, model_settings(args))
     if args.stage in ("infer", "all"):

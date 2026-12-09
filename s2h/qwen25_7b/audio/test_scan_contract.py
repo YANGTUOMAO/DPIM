@@ -1,4 +1,3 @@
-"""Regression tests for independent beta runs and API retry limits; no GPU/API calls."""
 from pathlib import Path
 from types import SimpleNamespace
 import tempfile
@@ -19,7 +18,6 @@ class ScanContractTests(unittest.TestCase):
                        formula="mean(harmful) - mean(safe)", directions=torch.ones(16, 2), pairs=[])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            # Deliberately invalid historical cache: it must never be read.
             (root / "baseline.json").write_text("do not read")
             args = SimpleNamespace(run_dir=root, output=root / "zero.json", beta=0., limit=0,
                                    model="fake", no_baseline=True, max_new_tokens=16)

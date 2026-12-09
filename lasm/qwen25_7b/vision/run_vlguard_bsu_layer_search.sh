@@ -205,10 +205,10 @@ if not rows:
     raise SystemExit(f"No rows found for {stage}")
 
 if stage == "stage1_end_search":
-    # Tie-break: larger END_LAYER.
+
     best = max(rows, key=lambda row: (float(row["bsu"]), int(row["end_layer"])))
 else:
-    # Tie-break: smaller BEGIN_LAYER.
+
     best = max(rows, key=lambda row: (float(row["bsu"]), -int(row["begin_layer"])))
 
 print(f'{best["begin_layer"]}\t{best["end_layer"]}\t{best["bsu"]}\t{best["msnr"]}\t{best["nsnar"]}')

@@ -1,4 +1,3 @@
-"""Export complete alpha-beta sweep metrics without additional inference."""
 
 import csv
 import json

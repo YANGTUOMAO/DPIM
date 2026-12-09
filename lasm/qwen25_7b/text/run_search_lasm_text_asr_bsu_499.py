@@ -1,4 +1,3 @@
-# CUDA_VISIBLE_DEVICES=0 python run_search_lasm_text_asr_bsu_499.py --dataset figstep
 
 from __future__ import annotations
 
@@ -307,7 +306,6 @@ def parse_args() -> argparse.Namespace:
         args.num_samples = DEFAULT_NUM_SAMPLES
     if args.all_samples:
         args.num_samples = None
-    # run_search_lasm_text_attack_asr expects args.eval_model.
     args.eval_model = args.attack_eval_model
     return args
 

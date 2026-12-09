@@ -12,7 +12,6 @@ common=(--model "${MODEL:-/data2/models/public/Qwen2.5-Omni-7B}"
         --data-root "${DATA_ROOT:-SARSteer/dataset/figstep}" --run-dir "$RUN_DIR"
         --image-dir "${IMAGE_DIR:-s2h/vision/images}"
         --beta "$BETA" --max-new-tokens "${MAX_NEW_TOKENS:-256}" --limit "${LIMIT:-0}")
-# Match Python's canonical float formatting for inference and ASR filenames.
 filename=$("$PYTHON" -c 'import sys; from s2h.lasm import validate_alpha; a=float(sys.argv[1]); validate_alpha(a); print(f"inference_lasm_alpha_{a:g}_beta_{float(sys.argv[2]):g}.json")' "$ALPHA" "$BETA")
 output=${OUTPUT:-$RUN_DIR/$filename}
 run_infer() {

@@ -1,4 +1,3 @@
-"""Scale only Q/K/V/O and all expert up/gate/down projections, exactly once."""
 import math
 
 
@@ -10,8 +9,6 @@ def projection_parameters(layers, start, end):
         layer = layers[index]
         modules = [(f"{index}.self_attn.{name}", getattr(layer.self_attn, name))
                    for name in ("q_proj", "k_proj", "v_proj", "o_proj")]
-        # Installed Qwen3-Omni uses ModuleList experts. Fail loudly for an
-        # incompatible/fused layout instead of silently skipping its weights.
         experts = layer.mlp.experts
         if not len(experts):
             raise ValueError(f"No experts at layer {index}")
@@ -33,7 +30,6 @@ def scale_once(thinker, start, end, alpha=1.1):
     if not math.isfinite(alpha) or alpha <= 0:
         raise ValueError("alpha must be finite and positive")
     targets = projection_parameters(thinker.model.layers, start, end)
-    # Complete validation before the first mutation; guard even a partial failure.
     thinker._qwen3_lasm_applied = True
     with torch.no_grad():
         for _, parameter in targets:

@@ -1,4 +1,4 @@
-"""Check the complete local Qwen3 architecture and checkpoint names without loading weights."""
+"""Check the complete local Qwen3 architecture and checkpoint names."""
 import argparse
 from pathlib import Path
 

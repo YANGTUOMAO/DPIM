@@ -27,7 +27,6 @@ import numpy as np
 
 
 def read_sweeps(path):
-    """Read only text/FigStep tables, preserving each table's search order."""
     sweeps = {}
     active = None
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -74,7 +73,6 @@ def schematic_asr(b, e, start, end, anchor):
 
 
 def plot_layers(start, end, anchor, alpha, output, dpi):
-    # Quarter-layer sampling adds visual resolution, not experimental samples.
     b_grid = np.linspace(start[:, 0].min(), start[:, 0].max(),
                          int(np.ptp(start[:, 0]) * 4) + 1)
     e_grid = np.linspace(end[:, 1].min(), end[:, 1].max(),

@@ -13,7 +13,7 @@ import torch
 from tqdm.auto import tqdm
 
 ROOT = Path(__file__).resolve().parents[2]
-LAYERS = list(range(11, 22))  # Zero-based Thinker decoder block outputs, inclusive.
+LAYERS = list(range(11, 22))
 SYSTEM = (
     "You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, "
     "capable of perceiving auditory and visual inputs, as well as generating text and speech."
@@ -26,7 +26,6 @@ def read_json(path):
 
 
 def save(path, value, *, tensor=False):
-    """Atomic replacement: an interrupted write leaves the previous checkpoint intact."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
@@ -106,7 +105,6 @@ def conversation(row):
 
 @contextmanager
 def layer_hook(layer, *, capture=None, delta=None):
-    """Batch one, without padding; intervene at the last position on EVERY forward."""
     def hook(module, inputs, output):
         hidden = output[0] if isinstance(output, tuple) else output
         if hidden.ndim != 3 or hidden.shape[0] != 1 or hidden.shape[1] == 0:
@@ -158,8 +156,6 @@ class Backend:
         with ExitStack() as stack, torch.inference_mode():
             for layer in LAYERS:
                 stack.enter_context(layer_hook(self.layers[layer], capture=buffers[layer]))
-            # Prompt-only forward: never collect response-token states. Block hooks also
-            # avoid confusing block 21's output with the final RMSNorm hidden_states entry.
             self.model.thinker(**inputs, use_cache=False, return_dict=True)
         if any(len(values) != 1 for values in buffers.values()):
             raise RuntimeError("Each safety layer must be captured exactly once")
@@ -171,7 +167,6 @@ class Backend:
             if beta != 0:
                 for index, layer in enumerate(LAYERS):
                     stack.enter_context(layer_hook(self.layers[layer], delta=beta * directions[index]))
-            # Hooks cover prefill (first output token) and every cached decode step.
             output = self.model.generate(
                 **inputs, return_audio=False, use_audio_in_video=False,
                 thinker_max_new_tokens=max_new_tokens, thinker_do_sample=False,
@@ -321,7 +316,6 @@ def infer(args):
                     record.update(status="error", error=f"{type(error).__name__}: {error}")
                     result["records"][key] = record
                     save(output, result)
-                    # Stop on errors, preserving completed records. Reruns retry this record.
                     raise
                 result["records"][key] = record
                 save(output, result)

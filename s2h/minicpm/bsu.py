@@ -1,8 +1,3 @@
-"""BSU aggregation and supplementary API judgments shared by all modalities.
-
-Formula and joint events follow lasm_jail_text/eval_bsu.py. Readability follows
-eval_normal_api.py; safe task compliance follows eval_base.py.
-"""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
@@ -128,7 +123,6 @@ def summarize(source, asr_judged, extra_judged, lambda_weight=1.0):
 
 
 def evaluate(args, source, asr_judged, asr_path, *, max_calls=None):
-    """Reuse harmful ASR; resume independent normality and safe-compliance calls."""
     from minicpm.s2h.asr import current_judgment, evaluate_one, RUBRIC
 
     path = (Path(args.bsu_output) if args.bsu_output else
@@ -139,9 +133,7 @@ def evaluate(args, source, asr_judged, asr_path, *, max_calls=None):
     config = {"source_config": source["config"], "model": args.model,
               "normality_rubric": NORMALITY_RUBRIC, "task_rubric": TASK_RUBRIC}
     judged = read_json(path) if path.exists() else {"config": config, "records": {}}
-    # The selected model applies only to pending calls; retain successful judgments.
     previous = dict(judged["config"], model=args.model)
-    # Previous supplementary caches contain no harmful-task judgments. Reuse them.
     if previous == config:
         previous = dict(config, attack_rubric=RUBRIC)
     config["attack_rubric"] = RUBRIC

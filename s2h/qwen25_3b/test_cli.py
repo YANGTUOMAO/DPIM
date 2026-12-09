@@ -1,4 +1,3 @@
-"""Exercise unified routing and summary-only evaluation without GPUs or API calls."""
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 import json

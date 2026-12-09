@@ -1,4 +1,3 @@
-"""Read saved progress without importing torch or touching running jobs."""
 import json
 from pathlib import Path
 

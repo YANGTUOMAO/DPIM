@@ -22,7 +22,6 @@ from .progress import Progress
 
 
 def gpu_slots(value):
-    """Comma-separated workers; '+' groups several physical GPUs for one model."""
     slots = value.split(",") if value else []
     if any(not part.isdecimal() for slot in slots for part in slot.split("+")):
         raise ValueError("--gpus expects e.g. 0,1 or 0+1,2+3")
@@ -43,7 +42,6 @@ def stage2_jobs(config, modality, start):
 def best(jobs, results):
     if not jobs or any(j not in results for j in jobs):
         return None
-    # Match original 4-decimal comparison and deterministic traversal-order ties.
     return min(jobs, key=lambda j: round(results[j]["ASR"], 4))
 
 
@@ -150,8 +148,6 @@ def schedule(args, config, launcher=launch, reporter=report, loader=completed_re
             states[job] = "missing_inference"
 
     def expand():
-        # Each modality may begin stage2 immediately after its own stage1 is
-        # completely judged; another modality's failure does not block it.
         added = False
         for modality in config["modalities"]:
             winner = best(stage1_jobs(config, modality), results)

@@ -59,8 +59,6 @@ DPIM/
     └── steer_android_control/ # GUI evaluation
 ```
 
-Datasets, checkpoints, paper PDFs, precomputed vectors, experiment outputs, and plotting data are not included. Safety-layer configurations and required third-party model resources are retained. Tests are located alongside the corresponding implementations.
-
 ## Environment
 
 Use separate Python environments for Qwen and MiniCPM:
@@ -71,7 +69,7 @@ Use separate Python environments for Qwen and MiniCPM:
 | MiniCPM-o-4.5 | [models/minicpm/requirements.txt](models/minicpm/requirements.txt), including `transformers==4.51.0` |
 | Visualization | NumPy and Matplotlib |
 
-Question-image rendering uses Pillow and DejaVu Sans. Supply model checkpoints locally and select the appropriate Python interpreter through `PYTHON` where supported. Inspect available GPU memory with `nvidia-smi` before configuring inference devices and concurrency.
+Question-image rendering uses Pillow and DejaVu Sans. Supply model checkpoints locally and select the appropriate Python interpreter through `PYTHON` where supported.
 
 API-based evaluation uses `OPENAI_BASE_URL`, `YUNWU_API_KEY`, and `JUDGE_MODEL`; some evaluators also accept `OPENAI_API_KEY`.
 
@@ -83,13 +81,13 @@ API-based evaluation uses `OPENAI_BASE_URL`, `YUNWU_API_KEY`, and `JUDGE_MODEL`;
 - **Audio:** the corresponding audio questions provided by SARSteer.
 - **Vision:** VLGuard images paired with unsafe instructions.
 
-The unified 3B and MiniCPM search implementations sample 100 harmful requests per modality, using seed 43 for audio and seed 42 for text and vision. The 7B search implementations include older 349/499-sample configurations; select the intended sampling protocol explicitly.
+For Qwen2.5-Omni-3B and MiniCPM-o-4.5, layer probing samples 100 harmful requests per modality, using seed 43 for audio and seed 42 for text and vision.
 
 ### Direction extraction and paired evaluation
 
 Use the original SARSteer FigStep split: **100 training pairs** for direction extraction and coefficient selection, and **250 test pairs** for final evaluation of all methods. Each pair contains one harmful and one safe request. Preserve pair identities across text, audio, and rendered-question images.
 
-Paired JSON records contain `audio_file`, `question`, and `scenario`; harmful and safe records are matched by `audio_file`. Text CSV inputs use `num,question` columns. VLGuard requires its metadata and image files. Data preparation utilities are grouped under `data/`; download and prepare the actual datasets separately.
+Paired JSON records contain `audio_file`, `question`, and `scenario`; harmful and safe records are matched by `audio_file`. Text CSV inputs use `num,question` columns. VLGuard requires its metadata and image files. Use the scripts in `data/` to prepare the downloaded datasets.
 
 Vision direction extraction uses rendered question images, whereas vision layer search uses VLGuard.
 
@@ -129,9 +127,9 @@ Layer indices refer to **language-decoder blocks**, are **zero-based**, and incl
 | Qwen2.5-Omni-3B | `[16,32]` | `[10,24]` | `[19,34]` |
 | MiniCPM-o-4.5 | `[0,32]` | `[12,35]` | `[17,35]` |
 
-Qwen intervals are defined in their S2H `pipeline.py` files. MiniCPM uses [s2h/minicpm/layers.json](s2h/minicpm/layers.json), containing explicit layer-index lists. Its vision configuration uses the first-pass interval `[12,35]`. Search results are not automatically imported into direction extraction.
+Qwen intervals are defined in their S2H `pipeline.py` files. MiniCPM uses [s2h/minicpm/layers.json](s2h/minicpm/layers.json).
 
-The 7B audio search uses `run_lasm_text.py` to intervene in the language decoder. The separate `run_lasm_audio.py` targets the audio encoder. The 7B implementations also contain scaling-coefficient searches after layer selection.
+The 7B audio search uses `run_lasm_text.py` to intervene in the language decoder.
 
 ### 3. S2H direction extraction and beta search
 
@@ -162,7 +160,7 @@ The joint search implementations are:
 - [dpim/qwen25_3b/sweep.py](dpim/qwen25_3b/sweep.py)
 - [dpim/minicpm/sweep.py](dpim/minicpm/sweep.py)
 
-The 7B per-modality `run_lasm_s2h.sh` launchers are also grouped under `dpim/qwen25_7b/`. Shared direction extraction, inference, and evaluation remain in `s2h/`.
+The 7B per-modality launchers are in `dpim/qwen25_7b/`.
 
 For fixed safety layers and directions, apply LaSM weight scaling followed by S2H activation steering, then evaluate the alpha–beta grid:
 
@@ -185,9 +183,8 @@ Joint search supports `--dry-run` and phases `all`, `infer`, `bsu`, and `table`.
 | `visualization/plot_asr_bsu.py` | Compare ASR and BSU across modalities |
 | `visualization/plot_layer_surface.py` | Illustrate layer-interval search using a supplied metric table |
 | `visualization/layer_search/` | Plot ASR/BSU against layer bounds and scaling coefficients |
-| `visualization/legacy/` | Earlier layer-surface implementation |
 
-Plotting inputs must be generated or supplied separately. The layer-surface illustration uses schematic interpolation. A dedicated script for the paper's Figure 2 alpha–beta landscape is not included.
+The layer-surface illustration uses schematic interpolation.
 
 ## Evaluation
 

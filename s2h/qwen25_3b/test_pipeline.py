@@ -1,4 +1,3 @@
-"""CPU regressions for modality isolation, exact hooks and resumable artifacts."""
 from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace

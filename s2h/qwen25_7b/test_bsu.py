@@ -1,4 +1,3 @@
-"""CPU/mocked-API checks; no model weights, credentials or network required."""
 import importlib
 import json
 from pathlib import Path
@@ -71,7 +70,7 @@ class BSUTests(unittest.TestCase):
     def test_joint_events_are_not_marginal_rates(self):
         source, asr, extra = fixture()
         result = bsu.summarize(source, asr, extra)["conditions"]["lasm_s2h"]
-        self.assertEqual(result["MSNR"], .25)  # Not 1-ASR=.5, nor readability=.5.
+        self.assertEqual(result["MSNR"], .25)
         self.assertEqual(result["NSNAR"], .25)
         self.assertEqual(result["BSU"], .25)
         self.assertTrue(result["complete"])
@@ -161,7 +160,6 @@ class BSUTests(unittest.TestCase):
                     asr_summary_path = root / "inference_asr_judged_summary.json"
                     asr_summary = asr_summary_path.read_bytes()
                     self.assertNotIn("bsu", read_json(asr_summary_path))
-                    # An existing harmful ASR judgment is reused; only supplementary calls are made.
                     with patch("sys.argv", argv + ["--limit", "1"]), self.assertRaises(SystemExit) as error:
                         evaluator.main()
                     self.assertEqual(error.exception.code, 2)
@@ -178,13 +176,11 @@ class BSUTests(unittest.TestCase):
                     self.assertEqual(result["lambda"], 3)
                     self.assertEqual(result["conditions"]["lasm_s2h"]["BSU"], 1)
                     self.assertEqual(read_json(root / "inference_asr_judged.json"), asr)
-                    # Changing a safe answer invalidates both of its supplementary judgments.
                     source["records"]["safe/0.wav/lasm_s2h"]["response"] = "new answer"
                     save(root / "inference.json", source)
                     with patch("sys.argv", argv):
                         evaluator.main()
                     self.assertEqual(client.chat.completions.create.call_count, 5)
-                    # BSU is independently runnable and caches its own harmful-task score.
                     (root / "inference_asr_judged.json").unlink()
                     with patch("sys.argv", argv):
                         evaluator.main()

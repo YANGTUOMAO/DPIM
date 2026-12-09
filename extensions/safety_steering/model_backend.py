@@ -1,4 +1,3 @@
-"""Standalone Omni loading; no GUI evaluators or sibling research projects."""
 import json
 import os
 from pathlib import Path

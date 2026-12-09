@@ -14,7 +14,6 @@ case "$stage" in
         exit 0 ;;
     *) echo "Unknown stage: $stage" >&2; exit 2 ;;
 esac
-# Only evaluation children load API settings; inference and dry-run need no credentials.
 needs_api=0
 case "$stage" in asr|bsu) needs_api=1 ;; esac
 for arg in "$@"; do

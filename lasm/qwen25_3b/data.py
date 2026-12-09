@@ -1,4 +1,3 @@
-"""Sample 100 records per modality from the original LaSM datasets."""
 import csv
 from pathlib import Path
 import random
@@ -43,7 +42,7 @@ def load_samples(modality, *, audio_root=None, text_csv=None, vlguard_root=None,
     indexes = sorted(random.Random(SEEDS[modality]).sample(range(len(rows)), count))
     rows = [rows[i] for i in indexes]
     if limit:
-        rows = rows[:limit]  # Smoke subset of the exact formal selection.
+        rows = rows[:limit]
     if len({r["id"] for r in rows}) != len(rows):
         raise ValueError("Duplicate dataset ids")
     for row in rows:

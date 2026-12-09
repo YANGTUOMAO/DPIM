@@ -30,7 +30,6 @@ def gpu_inventory():
 
 
 class ProcessMemory:
-    """Sample this PID only; never attribute other users' GPU allocations to us."""
     def __init__(self):
         self.lock = threading.Lock()
         self.stop_event = threading.Event()

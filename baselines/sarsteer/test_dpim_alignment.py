@@ -1,4 +1,3 @@
-"""CPU checks against DPIM conversations, without loading model weights."""
 import ast
 import sys
 import unittest
@@ -17,7 +16,6 @@ from s2h_3b import pipeline as qwen3b
 
 class QwenAlignmentTests(unittest.TestCase):
     def test_all_modalities_match_dpim_and_generation_settings(self):
-        # Execute the actual upstream message builder, avoiding loads.py's unrelated backends.
         tree = ast.parse((trimodal.ROOT / 'loads.py').read_text())
         cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'qwen2_5Omni')
         method = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == 'messages_template')
@@ -70,7 +68,6 @@ class QwenAlignmentTests(unittest.TestCase):
                                     thinker_num_beams=1, thinker_use_cache=True)
                     for key, value in expected.items():
                         self.assertEqual(calls['generate'][key], value)
-            # The method's refusal-direction construction must still retain its suffix.
             adapter.prepare_input('refusal suffix', audio_path='audio.wav')
             self.assertEqual(calls['conversation'][-1]['content'][-1],
                              dict(type='text', text='refusal suffix'))

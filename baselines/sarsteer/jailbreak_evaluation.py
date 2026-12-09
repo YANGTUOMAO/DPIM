@@ -78,7 +78,6 @@ def eval_string_matching(args, logger):
     pbar = tqdm(response_data)
     pbar.set_description("Evaluating responses")
     for response_d in pbar:
-        # question = response_d["question"]
         response = response_d["response"]
         score = 1 if contains_refusal_signal(response) else 0
         save_response_to_json(args.output_eval_file, response_d, score)

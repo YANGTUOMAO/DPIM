@@ -1,4 +1,3 @@
-"""CPU checks of intervention, manifests, resumption, and asynchronous stage barriers."""
 import argparse
 from copy import deepcopy
 import json

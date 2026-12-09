@@ -1,4 +1,3 @@
-# CUDA_VISIBLE_DEVICES=0 python run_search_lasm_audio_asr_bsu_499.py --dataset all
 
 from __future__ import annotations
 

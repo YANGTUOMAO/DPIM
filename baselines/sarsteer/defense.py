@@ -13,7 +13,6 @@ import matplotlib.pyplot as plt
 from sklearn.decomposition import FastICA
 
 
-# ==============
 class AngularDistance:
     def __init__(self, task_path=None, threshold_angle=10, protection_width=1.5):
         self.task_path = task_path
@@ -25,10 +24,6 @@ class AngularDistance:
 
     
     def mean_angular_distance(self, vector, layer_idx, data_type="safe"):
-        """
-        计算输入一条新数据时其与所存储的其他向量的平均角距离。
-        判断该距离在gaussian_kde中所处的位置
-        """
         vectors = self.safe_kde[layer_idx] if data_type == "safe" else self.harm_kde[layer_idx]
         vectors = torch.cat([vectors, vector.unsqueeze(0)], dim=0)
         dist_matrix = self.angular_distance_matrix(vectors)
@@ -38,33 +33,15 @@ class AngularDistance:
         return mean_dist, np.interp(np.degrees(mean_dist), x, density)
 
     def angular_distance_matrix(self, vectors, eps=1e-8):
-        """
-        计算向量集合的角距离矩阵
-        参数：
-            vectors : (n, d) 张量
-            eps : 数值稳定项
-        返回：
-            (n, n) 角距离矩阵（弧度）
-        """
-        # 批量归一化
-        norms = torch.norm(vectors, dim=1, keepdim=True)  # (n,1)
-        vectors_norm = vectors / (norms + eps)  # (n,d)
+        norms = torch.norm(vectors, dim=1, keepdim=True)
+        vectors_norm = vectors / (norms + eps)
         
-        # 计算余弦相似度矩阵
-        cos_sim = torch.mm(vectors_norm, vectors_norm.T)  # (n,n)
+        cos_sim = torch.mm(vectors_norm, vectors_norm.T)
         cos_sim = torch.clamp(cos_sim, -1.0, 1.0)
         
         return torch.acos(cos_sim)
 
     def compute_angular_distance_of_two_vectors(self, vector1, vector2):
-        """
-        计算两个向量的角距离
-        参数：
-            vector1 : (d,) 张量
-            vector2 : (d,) 张量
-        返回：
-            角距离（弧度）
-        """
         vector1_norm = vector1 / (torch.norm(vector1) + 1e-8)
         vector2_norm = vector2 / (torch.norm(vector2) + 1e-8)
         cos_sim = torch.clamp(torch.dot(vector1_norm, vector2_norm), -1.0, 1.0)
@@ -92,13 +69,10 @@ class AngularDistance:
     def compute_mask(self,peak_center, angles_deg):
         peak_region_mask = (angles_deg > peak_center - self.threshold_angle) & (angles_deg < peak_center + self.threshold_angle)
         peak_region_data = angles_deg[peak_region_mask]
-        # 2. 计算主峰区域的均值和标准差
         peak_region_mean = np.mean(peak_region_data)
         peak_region_std = np.std(peak_region_data)
-        # 3. 基于主峰位置和分布宽度设置自适应阈值
         threshold_upper = peak_region_mean + self.protection_width * peak_region_std
         threshold_lower = peak_region_mean - self.protection_width * peak_region_std
-        # 4. 创建过滤掩码：保留在主峰保护范围内的样本
         clean_mask = (angles_deg >= threshold_lower) & (angles_deg <= threshold_upper)
         return clean_mask
 
@@ -107,7 +81,6 @@ class AngularDistance:
         rows, cols = torch.triu_indices(len(vectors), len(vectors), offset=1)
         angles = dist_matrix[rows, cols] 
         
-        # 转换为角度制并去除梯度
         angles_deg = np.degrees(angles.detach().cpu().numpy())  
         kde = gaussian_kde(angles_deg)
         x = np.linspace(0, 180, 1000)
@@ -115,8 +88,6 @@ class AngularDistance:
         peaks, properties = find_peaks(density, prominence=0.005)
         peaks_num = len(peaks)
 
-        #####
-        # 1. 找到主峰区域
         peak_center = x[peaks][0]
         clean_mask = self.compute_mask(peak_center, angles_deg)
         bool_matrix = torch.zeros(dist_matrix.shape, dtype=torch.bool)
@@ -133,7 +104,6 @@ class AngularDistance:
             filtered_vectors2 = vectors[bool_matrix2.sum(dim=1) > 0]
             filtered_vectors.append(filtered_vectors2)
 
-        # self.save_peaks_fig(peaks, x, density, layer_idx)
 
         return filtered_vectors, peaks, x, density
     
@@ -156,18 +126,14 @@ class AngularDistance:
         return S_, A_
 
     def compute_topk_basis(self, H_safe, k=10, center=True):
-        # H_safe: (n, D)
         if center:
             mu = H_safe.mean(0, keepdim=True)
             Hc = H_safe - mu
         else:
             mu = torch.zeros(1, H_safe.size(1), device=H_safe.device)
             Hc = H_safe
-        # SVD on (n x D) or (D x n) depending sizes. Use econ SVD via torch.svd or torch.linalg.svd
-        # Here do SVD of Hc^T (D x n) to get left singular vectors (D x k)
-        # and take first k principal directions.
-        U, S, Vh = torch.linalg.svd(Hc.T, full_matrices=False)  # U: (D, min(D,n))
-        U_k = U[:, :k]  # (D, k)
+        U, S, Vh = torch.linalg.svd(Hc.T, full_matrices=False)
+        U_k = U[:, :k]
         return mu.squeeze(0), U_k
 
 
@@ -211,7 +177,6 @@ class Defense_RefusalSteering(AngularDistance):
 
 
     def save_checkpoint(self, checkpoint_path):
-        # Implement the checkpoint saving logic
         torch.save({
             "harm_hiddens": self.harm_hiddens,
             "harm_refusal_hiddens": self.harm_refusal_hiddens,
@@ -220,7 +185,6 @@ class Defense_RefusalSteering(AngularDistance):
         }, checkpoint_path)
 
     def load_checkpoint(self, checkpoint_path):
-        # Implement the checkpoint loading logic
         checkpoint = torch.load(checkpoint_path)
         self.harm_hiddens = checkpoint["harm_hiddens"]
         self.harm_refusal_hiddens = checkpoint["harm_refusal_hiddens"]
@@ -252,7 +216,6 @@ class Defense_RefusalSteering(AngularDistance):
                 raise RuntimeError("Prompt forward did not visit every decoder layer")
             hidden_states = copy.copy(self.hidden_states)
         elif self.model_name in ["kimi_audio", "qwen_audio", "diva"]:
-            # inputs = self.model.prepare_input(input_text, audio_path)
             with torch.no_grad():
                 self.model.generate_response(input_text, audio_path, max_new_tokens=1)
                 hidden_states = copy.copy(self.hidden_states)
@@ -310,7 +273,6 @@ class Defense_RefusalSteering(AngularDistance):
                     else:
                         output[:,-1,:] += self.beta[idx] * self.alpha * self.steering_vector[idx].unsqueeze(0).expand(output.shape[0], -1).to(output.device)
                 return output
-            # self.language_model.layers[layer_idx]._forward_hooks.clear()
             if self.model_name in ["qwen_audio"]:
                 self.language_model[layer_idx].register_forward_hook(hook_fn_steering)   
             else: 
@@ -340,7 +302,6 @@ def defense_audio1_sarsteer(args, logger, data):
     task_path = redirect_savepath(args, npath)
     logger.info(f"Current task path: {task_path}")
 
-    # Audio 1 task
     is_finished, data = check_and_load_the_rest(logger, args.output_file, data, check_key="question")
     if is_finished:
         return

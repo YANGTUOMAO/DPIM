@@ -1,4 +1,3 @@
-"""MiniCPM-o 4.5 LASM and S2H experiments."""
 import os
 from pathlib import Path
 

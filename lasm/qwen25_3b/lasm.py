@@ -1,4 +1,3 @@
-"""Scale only Q/K/V/O and dense MLP up/gate/down projections, exactly once."""
 import math
 
 
@@ -27,7 +26,6 @@ def scale_once(thinker, start, end, alpha=1.1):
     if not math.isfinite(alpha) or alpha <= 0:
         raise ValueError("alpha must be finite and positive")
     targets = projection_parameters(thinker.model.layers, start, end)
-    # Complete validation before the first mutation; guard even a partial failure.
     thinker._qwen253b_lasm_applied = True
     with torch.no_grad():
         for _, parameter in targets:

@@ -1,7 +1,3 @@
-"""Exercise actual remote-code fusion/cache with a SMALL RANDOM model on CPU.
-
-This is an interface test, not checkpoint inference or an effectiveness benchmark.
-"""
 import json
 from pathlib import Path
 import tempfile
@@ -47,7 +43,6 @@ def main():
                 b.generate(row, max_new_tokens=3)
             torch.testing.assert_close(captured[1], prefill[0], rtol=1e-4, atol=1e-5)
             assert len(prefill) == 3, 'Expected prefill and two cached decode calls'
-            # Exercise the native wrapper against the shared lower-level path.
             data, mask = b.inputs(row)
             data.pop('image_sizes', None)
             _, native = model.generate(**data, tokenizer=processor.tokenizer,

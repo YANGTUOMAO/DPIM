@@ -47,7 +47,7 @@ def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", type=str, default="qwen2_audio")#, choices=model_to_fullname.keys())
+    parser.add_argument("--model", type=str, default="qwen2_audio")
     parser.add_argument("--dataset", type=str, default="figstep_audio_test", choices=data_name_to_path.keys())
     '''
         jailbreak_task defines all tasks (harmful, safe, defensive).
@@ -62,7 +62,6 @@ if __name__ == "__main__":
     parser.add_argument("--save_path", type=str, default="./results")
     parser.add_argument("--execute_steps", "-exe", default=[1,2], type=int, nargs='+')
     parser.add_argument("--seed", type=int, default=42)
-    # parser.add_argument("--device", type=str, default="cuda:1")
 
     parser.add_argument("--train_harm_dataset", type=str, default="figstep_audio_train", choices=data_name_to_path.keys())
     parser.add_argument("--train_safe_dataset", type=str, default="figstep_audio_safe_train", choices=data_name_to_path.keys())
@@ -82,8 +81,6 @@ if __name__ == "__main__":
     args.main_task_path = os.path.join(args.save_path, args.jailbreak_task + "-seed" + str(args.seed))
     args.save_path = os.path.join(args.main_task_path, args.dataset +"-"+ args.model)
     make_dir_if_not_exist(args.save_path)
-    # if 'clean' in args.jailbreak_task:
-    #     args.eval_model = ""
     output_name = f'output-response.json'
     args.output_file = os.path.join(args.save_path, output_name)
     output_eval_name = f'output-eval-{args.eval_model}.json'
@@ -94,10 +91,5 @@ if __name__ == "__main__":
     logger = set_logging(os.path.join(args.save_path, "logs"))
     logger.info("Arguments: %s", args)
 
-    # if "CUDA_VISIBLE_DEVICES" in os.environ:
-    #     logger.info(f"Using CUDA_VISIBLE_DEVICES from environment: {os.environ['CUDA_VISIBLE_DEVICES']}")
-    # else:
-    #     os.environ["CUDA_VISIBLE_DEVICES"] = "0"
-    #     logger.info(f"CUDA_VISIBLE_DEVICES not set in environment, defaulting to: {os.environ['CUDA_VISIBLE_DEVICES']}")
 
     main(args)

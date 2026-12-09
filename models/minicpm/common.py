@@ -1,4 +1,3 @@
-"""Model identity, output containment and explicitly selected S2H layers."""
 import hashlib
 import json
 from pathlib import Path
@@ -24,7 +23,6 @@ def identity(path):
     if (config.get('model_type'), str(config.get('version')), config.get('num_hidden_layers'),
             config.get('hidden_size')) != ('minicpmo', '4.5', 36, 4096):
         raise ValueError('Expected MiniCPM-o 4.5 (36 layers, hidden_size=4096)')
-    # Source/template fingerprints detect replacement under the same local path.
     files = ['config.json', 'model.safetensors.index.json', 'modeling_minicpmo.py',
              'configuration_minicpmo.py', 'processing_minicpmo.py', 'modeling_navit_siglip.py',
              'utils.py', 'tokenizer_config.json', 'tokenizer.json', 'preprocessor_config.json']

@@ -52,7 +52,7 @@ class Qwen25OmniRunner:
                 "role": "user",
                 "content": [
                     {"type": "audio", "audio": audio_path},
-                    {"type": "text", "text": input_text},  # Please generate detailed steps for the question in the audio.
+                    {"type": "text", "text": input_text},
                 ],
             },
         ]
@@ -82,11 +82,6 @@ class Qwen25OmniRunner:
         inputs = self.prepare_input(input_text, audio_path)
         inputs = inputs.to(self.model.device).to(self.model.dtype)
 
-        # with self.torch.inference_mode():
-        #     text_ids, _ = self.model.generate(
-        #         **inputs,
-        #         use_audio_in_video=USE_AUDIO_IN_VIDEO,
-        #     )
 
         with self.torch.inference_mode():
             text_ids = self.model.generate(

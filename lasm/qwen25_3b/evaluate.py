@@ -100,7 +100,6 @@ def run(args):
     judged = read(path) if path.exists() else {"config": config, "records": {}}
     if {**judged["config"], "judge_model": args.model} != config:
         raise ValueError("API judge configuration changed; use another output directory")
-    # The selected judge applies to pending records; keep successful scores.
     judged["config"] = config
     pending = []
     for sample in source["config"]["samples"]:

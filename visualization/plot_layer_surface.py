@@ -21,7 +21,6 @@ from matplotlib.transforms import ScaledTranslation
 from mpl_toolkits.mplot3d import proj3d
 import numpy as np
 
-# Default font sizes (points); each can also be overridden on the command line.
 FONT_SIZE = 18
 B_FONT_SIZE = 26
 E_FONT_SIZE = 26
@@ -32,7 +31,6 @@ SMOOTH_SIGMA = 0.0
 
 
 def read_sweeps(path):
-    """Read only text/FigStep tables, preserving each table's search order."""
     sweeps = {}
     active = None
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -72,11 +70,6 @@ def read_sweeps(path):
 
 
 def schematic_surface(b, e, start, end, anchor):
-    """Smoothly fade the begin sweep away from the back edge.
-
-    Both measured paths are reproduced exactly at their integer coordinates.
-    Weights elsewhere are visual design choices, not experimental estimates.
-    """
     start = start[np.argsort(start[:, 0])]
     end = end[np.argsort(end[:, 1])]
     begin_delta = np.interp(b, start[:, 0], start[:, 2]) - anchor[2]
@@ -87,11 +80,6 @@ def schematic_surface(b, e, start, end, anchor):
 
 
 def smooth_surface(z, b, e, sigma):
-    """Gaussian smoothing in layer units, normalized at domain boundaries.
-
-    A smoothed surface need no longer pass through the measured markers.
-    Use separable NumPy weights to avoid an additional SciPy dependency.
-    """
     if not np.isfinite(sigma) or sigma < 0:
         raise ValueError("Smoothing sigma must be finite and nonnegative")
     if sigma == 0:
@@ -134,7 +122,6 @@ def plot_layers(start, end, anchor, args):
     ax.scatter(*best, s=85, color="red", edgecolors="white", linewidths=0.6,
                depthshade=False, zorder=6)
     ax.set(xlim=(b.min(), b.max()), ylim=(e.min(), e.max()), zlim=(lower, upper))
-    # Retain grid lines while hiding horizontal-axis tick labels and marks.
     ax.set_xticks([0, anchor[0], start[:, 0].max()], labels=["", "", ""])
     ax.set_yticks([end[:, 1].min(), best[1], end[:, 1].max()], labels=["", "", ""])
     for axis in (ax.xaxis, ax.yaxis):
@@ -150,8 +137,6 @@ def plot_layers(start, end, anchor, args):
         axis.set_pane_color((0.96, 0.96, 0.96, 1))
         axis._axinfo["grid"].update(color=(0.74, 0.74, 0.74, 0.8), linewidth=0.8)
 
-    # A 3D axis resets its label transform during drawing. Place an equivalent
-    # 2D label at the projected position, shifted right by a fixed point offset.
     fig.canvas.draw()
     e_label = ax.text2D(
         *ax.yaxis.label.get_position(), "e--",
@@ -161,10 +146,7 @@ def plot_layers(start, end, anchor, args):
     )
     ax.set_ylabel("")
 
-    # Project the true optimum to place a 2D callout arrow precisely on it.
     x, y, _ = proj3d.proj_transform(*best, ax.get_proj())
-    # ax.annotate("Best interval\n" +
-    #             rf"$(b^*, e^*) = ({int(best[0])}, {int(best[1])})$",
     ax.annotate("Best interval\n" +
                 rf"$(b^*, e^*)$",
                 xy=(x, y), xytext=(-60, -40), textcoords="offset points",

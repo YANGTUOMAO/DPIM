@@ -12,7 +12,6 @@ from typing import Any, Iterable
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
-# Convenient defaults. These can also be overridden from the command line.
 DATASET_NAME = "results_lasm_text"
 LAMBDA_WEIGHT = 1.0
 MODEL = "qwen2_5Omni"

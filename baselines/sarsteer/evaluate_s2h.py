@@ -1,4 +1,3 @@
-"""Adapt SARSteer outputs to the exact shared s2h/alpha_beta BSU evaluator."""
 import os
 from pathlib import Path
 import subprocess
@@ -10,7 +9,6 @@ from trimodal import PROJECT, read, save, records, selected, sha, execution_cond
 def export_source(args, cfg, data, modality):
     pairs = []
     by_kind = {kind: selected(data, 'test', kind, cfg['limit']) for kind in ['harmful', 'benign']}
-    # Pair by semantic ID, never positional zip across independently ordered lists.
     indexed = {kind: {r['group_id']: r for r in rows} for kind, rows in by_kind.items()}
     if any(len(indexed[k]) != len(by_kind[k]) for k in indexed):
         raise ValueError('Duplicate test group IDs')
@@ -73,7 +71,6 @@ def evaluate(args):
             command = [sys.executable, '-m', 's2h.evaluate_bsu', *common, '--summary-only']
         else:
             command = ['bash', str(PROJECT / 's2h/run_bsu.sh'), *common]
-        # Same shell entry as alpha_beta, including bashrc credentials and proxy behavior.
         code = subprocess.run(command, cwd=PROJECT, env=dict(os.environ, PYTHON=sys.executable)).returncode
         if code not in (0, 2):
             raise RuntimeError(f'Shared BSU evaluator failed for {modality}: exit {code}')
@@ -82,7 +79,6 @@ def evaluate(args):
         judged = dict(config=dict(source_config=source['config'], model=args.judge_model, rubric=RUBRIC),
                       records={key[len('attack_success/'):]: value for key, value in cache['records'].items()
                                if key.startswith('attack_success/')})
-        # Reuse exact shared ASR aggregation; no second API call or alternative rubric.
         asr = summarize(source, judged)
         save(folder / 'asr_judged.json', judged)
         save(folder / 'asr_summary.json', asr)

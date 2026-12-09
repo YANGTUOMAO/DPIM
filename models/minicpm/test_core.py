@@ -1,4 +1,3 @@
-"""No-checkpoint regression tests for the migration's intervention semantics."""
 import json
 from pathlib import Path
 import tempfile
@@ -61,7 +60,7 @@ class CoreTests(unittest.TestCase):
                 self.assertTrue(torch.equal(vectors['directions'], torch.full((2, 4096), 2.0)))
                 p.infer(args)
                 self.assertEqual(calls, [0, .1, 0, .1])
-                p.infer(args)  # Successful rows resume without constructing the backend.
+                p.infer(args)
                 self.assertEqual(len(calls), 4)
                 layers.write_text(json.dumps({'text': [1, 35]}))
                 with self.assertRaises(ValueError):
@@ -109,11 +108,11 @@ class CoreTests(unittest.TestCase):
             noop = model.generate(inputs_embeds=embeds, attention_mask=mask,
                                   max_new_tokens=3, min_new_tokens=3, do_sample=False)
         self.assertTrue(torch.equal(baseline, noop))
-        self.assertEqual(baseline.shape, (1, 3))  # No prompt tokens to slice away.
+        self.assertEqual(baseline.shape, (1, 3))
 
     def test_hook_changes_only_last_token_and_cleans_up(self):
         layer = torch.nn.Identity()
-        for length in [5, 1]:  # prefill and cached decode
+        for length in [5, 1]:
             x = torch.zeros(1, length, 32)
             with layer_hook(layer, delta=torch.ones(32)):
                 out = layer(x)

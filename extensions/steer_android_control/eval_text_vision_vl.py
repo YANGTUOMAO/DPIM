@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 
-# CUDA_VISIBLE_DEVICES=0 python eval_text_vision_vl.py
 
-"""Evaluate Qwen3-VL-8B-Instruct with source_goal text and screenshots."""
 
 from pathlib import Path
 

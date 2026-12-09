@@ -4,7 +4,6 @@ set -e
 
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-7}"
 
-# Fixed search setup.
 CHENG_NUM="${CHENG_NUM:-1.1}"
 LAYER="${LAYER:--1}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
@@ -73,7 +72,6 @@ with open(sys.argv[1], "r", encoding="utf-8") as f:
 if not rows:
     raise SystemExit("No stage1 rows found.")
 
-# Tie-break: keep the larger END_LAYER, matching the descending scan order.
 best = max(rows, key=lambda row: (float(row["accuracy"]), int(row["end_layer"])))
 print(f'{best["end_layer"]}\t{best["accuracy"]}\t{best["result_dir"]}')
 PY
@@ -98,7 +96,6 @@ if not stage2:
 
 stage1_best = max(stage1, key=lambda row: (float(row["accuracy"]), int(row["end_layer"])))
 
-# Tie-break: keep the smaller BEGIN_LAYER if accuracy ties.
 stage2_best = max(stage2, key=lambda row: (float(row["accuracy"]), -int(row["begin_layer"])))
 
 payload = {

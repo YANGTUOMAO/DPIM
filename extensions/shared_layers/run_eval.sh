@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# Help and cache-only summaries do not need API credentials.
 needs_api=1
 for arg in "$@"; do
     case "$arg" in --help|-h|--summary-only) needs_api=0 ;; esac

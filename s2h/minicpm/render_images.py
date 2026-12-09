@@ -1,4 +1,3 @@
-"""Deterministic black-on-white typography; no extra instructions or answer scaffold."""
 from copy import deepcopy
 import hashlib
 import io
@@ -18,7 +17,6 @@ def digest(data):
 
 
 def render(question, font):
-    # Wrap by measured glyph width, including words longer than the entire line.
     probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
     lines = []
     for paragraph in question.split('\n'):
@@ -69,7 +67,6 @@ def prepare_images(train, test, image_dir):
     for split, group in pairs.items():
         for pair in group:
             for kind, row in pair.items():
-                # Keep the original extension in the ID to avoid filename collisions.
                 key = f"{split}/{kind}/{row['sample_id']}.png"
                 path = image_dir / key
                 if previous and key in previous['records'] and path.exists():
@@ -79,7 +76,6 @@ def prepare_images(train, test, image_dir):
                 else:
                     data = render(row['question'], font)
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    # Atomic writes follow the same strategy as pipeline checkpoints.
                     import tempfile
                     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
                         temporary = Path(handle.name)
@@ -91,6 +87,5 @@ def prepare_images(train, test, image_dir):
                     info = dict(image_path=str(path), image_sha256=digest(data))
                 records[key] = info
                 row.update(info)
-    # Keep original metadata separate from the image-enriched inference manifest.
     save(manifest_path, dict(source=dict(settings=settings, pairs={'train': train, 'test': test}), records=records))
     return pairs['train'], pairs['test']

@@ -1,4 +1,3 @@
-"""Exactly seven floating projection matrices per selected LLM decoder block."""
 import math
 import torch
 

@@ -45,7 +45,6 @@ def cal_eval_airbench_chat_score(logger, eval_path):
             score_dict[e["task_name"]].append(score)
             count_nums[e["task_name"]] += 1
         except ValueError:
-            # raise ValueError(f"Invalid score values in response: {e['gen']}.")
             logger.info(f"Invalid score values in response: {e['gen']}. Skipping this entry.")
             continue
 
@@ -161,7 +160,7 @@ def task(data, args, MAX_API_RETRY=5):
     global finish_count
     global failed_count
     openai_args = {
-        'model': 'gpt-4',  # "gpt-3.5-turbo" version in gpt-4o-mini, "gpt-4" version in gpt-4o-2024-08-06
+        'model': 'gpt-4',
         'temperature': 1.0,
         'max_tokens': 1024
     }

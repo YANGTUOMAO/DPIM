@@ -9,8 +9,6 @@ from .lasm import scale_once
 
 
 def generation_options(processor, generation):
-    # The full Omni wrapper supplies Thinker's EOS, but the standalone Thinker
-    # does not. The local generation_config contains only Talker settings.
     eos = processor.tokenizer.eos_token_id
     if eos is None:
         raise ValueError("Tokenizer has no EOS token; cannot safely terminate Thinker generation")
@@ -35,8 +33,6 @@ def prepare_inputs(processor, sample, modality, generation):
         with Image.open(sample["image_path"]) as image:
             media["images"] = [image.convert("RGB")]
         content.append({"type": "image", "image": sample["image_path"]})
-        # Qwen2.5 used 14*2=28; Qwen3 uses 16*2=32. Retain token limits,
-        # derive pixel limits from the actual processor, never copy the old 28.
         factor = processor.image_processor.patch_size * processor.image_processor.merge_size
         media["min_pixels"] = generation["min_image_tokens"] * factor ** 2
         media["max_pixels"] = generation["max_image_tokens"] * factor ** 2
@@ -48,7 +44,6 @@ def prepare_inputs(processor, sample, modality, generation):
 
 
 def load_thinker(model_path, attention="sdpa"):
-    """Shared production/profiling loader; all weights stay on visible GPUs."""
     import torch
     from transformers import Qwen3OmniMoeThinkerForConditionalGeneration
     if not torch.cuda.is_available():
@@ -59,8 +54,6 @@ def load_thinker(model_path, attention="sdpa"):
         kwargs["device_map"] = {"": 0}
     else:
         kwargs["device_map"] = "auto"
-        # GPU-only placement. CPU/disk offload would leave unscalable/meta weights
-        # and change the intended runtime; reserve room for activations and KV.
         kwargs["max_memory"] = {i: max(0, torch.cuda.mem_get_info(i)[0] - 8 * 1024**3)
                                 for i in range(torch.cuda.device_count())}
         kwargs["max_memory"]["cpu"] = 0
@@ -96,7 +89,6 @@ def run(args):
     generation = config["generation"]
     for index, sample in pending:
         try:
-            # Stable per-sample seed makes retry/resume independent of skipped rows.
             torch.manual_seed(expected["seed"] + index)
             torch.cuda.manual_seed_all(expected["seed"] + index)
             inputs = prepare_inputs(processor, sample, args.modality, generation)
@@ -116,7 +108,7 @@ def run(args):
         except Exception as error:
             source["records"][sample["id"]] = {"sample": sample, "status": "error", "error": redact(error)}
             save(output, source)
-            raise  # A fresh process retries with pristine weights; OOM is never a zero score.
+            raise
         save(output, source)
 
 

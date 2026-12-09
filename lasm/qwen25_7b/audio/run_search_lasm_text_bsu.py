@@ -1,4 +1,3 @@
-# CUDA_VISIBLE_DEVICES=0 python run_search_lasm_text_bsu.py
 
 from __future__ import annotations
 

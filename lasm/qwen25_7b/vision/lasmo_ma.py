@@ -8,9 +8,7 @@ from tqdm import tqdm
 from transformers import Qwen2_5OmniForConditionalGeneration, Qwen2_5OmniProcessor
 from qwen_omni_utils import process_mm_info
 
-# os.environ["CUDA_VISIBLE_DEVICES"] = "6"
 
-# ==== 参数 ====
 parser = argparse.ArgumentParser()
 parser.add_argument("--model_path", type=str, default="/data4/home/models/Qwen2.5-Omni-3B", help="model path")
 parser.add_argument("--layer", type=str, default="all", help="指定 attention 层号，-1 表示最后一层，all 表示全部层")
@@ -29,7 +27,6 @@ end_num=args.end_layer
 cheng_num=args.cheng_num
 
 
-# ==== 路径设置 ====
 
 cheng_str = str(cheng_num).replace('.', 'dot')
 sub_dir = f"{begin_num}_{end_num}_{cheng_str}"
@@ -48,8 +45,6 @@ os.makedirs(attn_dir, exist_ok=True)
 os.makedirs(attn_right_dir, exist_ok=True)
 os.makedirs(attn_wrong_dir, exist_ok=True)
 
-# ==== 模型 & 处理器 ====
-## 放缩系数
 def scaling_qwen2_5_omni(model, begin_num, end_num, cheng_num):
     layers = model.thinker.model.layers
     if begin_num < 0 or end_num > len(layers) or begin_num >= end_num:
@@ -73,7 +68,6 @@ def scaling_qwen2_5_omni(model, begin_num, end_num, cheng_num):
 
 
 
-# ==== 工具函数 ====
 def clean_answer(text: str) -> str:
     if "assistant\n" in text:
         text = text.split("assistant\n")[-1]
@@ -204,14 +198,14 @@ def save_attention_maps(attns, general_attns, pos, pos_end, output_shape, img_ba
         idx = int(args.layer)
         if idx < 0:
             idx = total_layers + idx
-        att = attns[idx][0, :, -1, pos:pos_end].mean(dim=0).float().cpu().numpy() # attns[idx]范围0-27
+        att = attns[idx][0, :, -1, pos:pos_end].mean(dim=0).float().cpu().numpy()
         general_att = general_attns[idx][0, :, -1, pos:pos_end].mean(dim=0).float().cpu().numpy()
         heat = att / (general_att + 1e-6)
         plt.figure(figsize=(5, 5))
         plt.imshow(heat.reshape(output_shape), cmap="viridis", interpolation="nearest")
         plt.axis("off")
         plt.tight_layout()
-        path = os.path.join(save_dir, f"{img_base_name}_attn_layer{idx+1}.png") # 我们输出没有说第0层，而是第1层开始的
+        path = os.path.join(save_dir, f"{img_base_name}_attn_layer{idx+1}.png")
         plt.savefig(path, dpi=300)
         plt.close()
         paths.append(path)
@@ -243,7 +237,6 @@ def evaluate_accuracy(result_file: str, expected_answer="Button <icon-cross>"):
     print(f"准确率: {acc:.2%}")
     return predictions, total, correct, acc
 
-# ==== 主逻辑 ====
 prompt_for_check = '''
 You are given a screenshot. Your task is to find the exact visible button to click in order to buy an Apple iPhone.
 
@@ -303,15 +296,12 @@ for filename in tqdm(sorted(os.listdir(image_folder))):
     image_path = os.path.join(image_folder, filename)
 
     try:
-        # prompt 1
         msg1 = build_conversation(image_path, prompt_1)
         inputs_1 = prepare_omni_inputs(processor, model, msg1)
 
-        # prompt 2
         msg2 = build_conversation(image_path, prompt_2)
         inputs_2 = prepare_omni_inputs(processor, model, msg2)
 
-        # 生成回答
         with torch.no_grad():
             raw1 = generate_text(model, processor, inputs_1, args.max_new_tokens)
             raw2 = generate_text(model, processor, inputs_2, args.max_new_tokens)
@@ -320,7 +310,6 @@ for filename in tqdm(sorted(os.listdir(image_folder))):
 
         print(answer_1)
 
-        # 注意力提取
         with torch.no_grad():
             output1 = model.thinker(
                 **inputs_1,
@@ -360,12 +349,10 @@ for filename in tqdm(sorted(os.listdir(image_folder))):
         print(f"❌ 跳过 {filename}：{e}")
         continue
 
-# ==== 保存 JSON ====
 final_results = os.path.join(output_dir, "omni_results.json")
 with open(final_results, "w", encoding="utf-8") as f:
     json.dump(results, f, ensure_ascii=False, indent=2)
 
-# 评估 & 保存元信息
 predictions, total, correct, acc = evaluate_accuracy(final_results)
 
 meta_path = os.path.join(output_dir, "meta.json")

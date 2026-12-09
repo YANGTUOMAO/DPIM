@@ -1,4 +1,3 @@
-"""MiniCPM input adapter; steering is supplied exclusively by defense.py."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -34,5 +33,4 @@ class MiniCPM:
 
     def generate_response(self, input_text, audio_path=None, image_path=None):
         row = self._row(input_text, audio_path, image_path)
-        # No S2H direction or LASM weight scaling: SARSteer hooks act here.
         return self.backend.generate(row, max_new_tokens=self.max_new_tokens)

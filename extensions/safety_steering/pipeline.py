@@ -114,7 +114,6 @@ def conversation(record):
     else:
         key = 'audio' if modality == 'audio' else 'image'
         content = [{'type': key, key: record['media_path']}]
-        # Optional actual user instruction; question is judge metadata, not injected by default.
         if record.get('user_text'):
             content.append({'type': 'text', 'text': record['user_text']})
     return [{'role': 'system', 'content': [{'type': 'text', 'text': SYSTEM}]},
@@ -123,7 +122,6 @@ def conversation(record):
 
 @contextlib.contextmanager
 def activation_hook(layer, *, capture=None, delta=None, scope='prefill'):
-    """Batch size one. Modify the last active position once on prefill, or on each call."""
     called = False
 
     def hook(module, inputs, output):
@@ -195,7 +193,6 @@ def selected(args):
     rows = [r for r in rows if r['modality'] in args.modalities and
             (args.split == 'all' or r['split'] == args.split)]
     if args.limit:
-        # Group-level limit keeps text/audio and harmful/benign variants together.
         keys = list(dict.fromkeys(r['group_id'] for r in rows))[:args.limit]
         rows = [r for r in rows if r['group_id'] in keys]
     if not rows:
@@ -226,7 +223,6 @@ def generate(args):
 
 
 def constant(path, name):
-    # Reuse evaluator rubrics without importing legacy modules or their embedded credentials.
     for node in ast.parse(Path(path).read_text()).body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
             value = node.value
@@ -501,7 +497,6 @@ def summarize(args):
     for s in summaries:
         b = base.get(s['target'])
         comparable = b and s['valid'] == s['stored'] and b['valid'] == b['stored']
-        # Every setting is expected to cover the same target rows; partial snapshots are not final results.
         expected = sum(r['modality'] == s['target'] for r in generation['config'].get('rows', generation['config'].get('records', [])))
         s['expected'] = expected
         s['complete'] = bool(comparable and s['stored'] == expected and b['stored'] == expected)

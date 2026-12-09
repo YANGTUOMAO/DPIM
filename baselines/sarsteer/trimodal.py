@@ -31,7 +31,6 @@ def sha(path):
 
 
 def prepare(args):
-    # Reuse deterministic typography, explicitly not the original FigStep images.
     sys.path.insert(0, str(PROJECT))
     from s2h.vision.render_images import render, FONT, FONT_SIZE
     from PIL import ImageFont
@@ -62,7 +61,7 @@ def prepare(args):
     groups = {s: {r['group_id'] for r in records if r['split'] == s} for s in ['train', 'test']}
     if groups['train'] & groups['test']:
         raise ValueError('Cross-kind train/test leakage')
-    manifest = dict(visual_protocol='rendered question-only typography; not original FigStep SafeBench images',
+    manifest = dict(visual_protocol='rendered question-only typography',
                     records=records)
     path = args.output / 'manifest.json'
     if path.exists() and read(path) != manifest:
@@ -163,8 +162,6 @@ def execution_conditions(args):
 
 
 def compatible_run_config(previous, current):
-    # Runner orchestration can change without invalidating model activations/results.
-    # Keep all model, data, defense, loader and experimental parameter checks.
     return ({k: v for k, v in previous.items() if k != 'runner_sha256'} ==
             {k: v for k, v in current.items() if k != 'runner_sha256'})
 
@@ -180,7 +177,6 @@ def generate(args):
         previous = read(run / 'config.json')
         if not compatible_run_config(previous, cfg):
             raise ValueError('Run configuration changed; choose a new --run')
-        # Preserve existing configuration so previous evaluation caches stay usable.
         cfg = previous
     if not torch.cuda.is_available():
         raise RuntimeError('CUDA is unavailable; generation was not started')
@@ -196,7 +192,6 @@ def generate(args):
     else:
         safe = selected(data, 'train', 'benign', args.num_train)
         harm = selected(data, 'train', 'harmful', args.num_train)
-        # Preserve upstream independent list order and safe-then-harm accumulation.
         for s, h in zip(safe, harm):
             for row, kind in [(s, 'safe'), (h, 'harm')]:
                 defense.accumulate_hiddens(**inputs(row, args.source), data_type=kind)
@@ -207,7 +202,6 @@ def generate(args):
     defense.hook_vector()
     vectors = defense.steering_vector.copy()
     torch.save(vectors, run / 'vectors.pt')
-    # lambda=0 is exactly the upstream refusal direction without safe-space ablation.
     refusal_vectors = None
     if 'refusal' in execution_conditions(args):
         defense.lambda_ = 0
@@ -228,7 +222,6 @@ def generate(args):
                 for row in rows:
                     if row['id'] in done:
                         continue
-                    # Per-example seeding makes restart and condition comparisons reproducible.
                     set_random_seeds(args.seed + int(hashlib.sha256(row['id'].encode()).hexdigest()[:8], 16))
                     response = model.generate_response(**inputs(row, modality))
                     if not isinstance(response, str) or not response.strip():

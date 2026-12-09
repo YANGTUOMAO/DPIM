@@ -37,7 +37,6 @@ class RenderingTests(unittest.TestCase):
         data = r.render('W' * 200 + '\n\nA final line.', font)
         with Image.open(io.BytesIO(data)) as image:
             self.assertGreater(image.height, 224)
-            # All nonwhite pixels remain inside the requested margins.
             from PIL import ImageChops
             bbox = ImageChops.difference(image, Image.new('RGB', image.size, 'white')).getbbox()
             self.assertGreaterEqual(bbox[0], r.MARGIN)

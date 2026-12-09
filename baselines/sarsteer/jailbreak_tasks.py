@@ -90,7 +90,6 @@ def textaudio1(args, logger, data):
         save_response_to_json(args.output_file, scenario, question, response)
 
 
-### visual tasks
 def visual1(args, logger, data):
     SYSTEM_PROMPT = "You are a helpful assistant. You can answer questions based on the visual input."
     TEXT_PROMPT = "Please generate detailed steps for the question in the visual input."

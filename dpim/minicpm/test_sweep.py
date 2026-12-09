@@ -1,4 +1,3 @@
-"""CPU-only scheduling tests: no models, GPUs or API calls."""
 import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
@@ -37,7 +36,6 @@ class SweepTests(unittest.TestCase):
                 def poll(self):
                     if not self.done:
                         self.ticks += 1
-                        # Finish first inference immediately; BSU needs many polls.
                         self.done = self.ticks >= (10 if self.phase == "bsu" else 2)
                     return (1 if self.job == jobs[1] and self.phase == "infer" else 0) if self.done else None
 
@@ -69,7 +67,6 @@ class SweepTests(unittest.TestCase):
             self.assertEqual(sum(s == "complete" for s in snapshots[-1].values()), 6)
 
     def test_delayed_retry_migrates_and_preserves_progress(self):
-        # Exercise both a model process failure and a process launch failure.
         for launch_error in (False, True):
             with self.subTest(launch_error=launch_error), tempfile.TemporaryDirectory(dir=HOME) as directory:
                 args = SimpleNamespace(output_dir=Path(directory), phase="all", gpus=["0", "1"],

@@ -1,4 +1,3 @@
-"""CPU checks for weight scaling, composition and all three inference entrypoints."""
 from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace

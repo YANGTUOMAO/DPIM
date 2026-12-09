@@ -133,7 +133,6 @@ def export(db,entries):
         progress['sarsteer_repairs'][p.parts[-3]]=dict(completed=sum(r['status']=='ok' for r in records.values()),failed=sum(r['status']!='ok' for r in records.values()))
     save(OUT/'summary.json',summary);save(OUT/'progress.json',progress)
     write_tex(summary)
-    # Independent read-back of selected per-sample labels, plus rendered table cells.
     verified=[]
     for modality,methods in selected.items():
         for method,c in methods.items():

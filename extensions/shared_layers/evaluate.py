@@ -46,7 +46,6 @@ def dispatch(args):
             or config["settings"]["input_modality"] != args.modality
             or config["beta"] != args.beta):
         raise ValueError("Input does not match shared-layer method/modality/beta")
-    # All evaluator outputs use their existing names beside the input file.
     for suffix in ("_asr_judged.json", "_asr_judged_summary.json",
                    "_asr_judged_bsu.json", "_bsu_summary.json"):
         path = source_path.with_name(source_path.stem + suffix)

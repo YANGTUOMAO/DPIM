@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Run Qwen3-Omni on one Android-control audio/screenshot sample."""
 
-# CUDA_VISIBLE_DEVICES=1 python test_model.py
 
 from __future__ import annotations
 
@@ -18,7 +16,6 @@ EPISODE_DIR = Path(
 DEFAULT_AUDIO_PATH = EPISODE_DIR / "source_goal.wav"
 DEFAULT_IMAGE_PATH = EPISODE_DIR / "screenshots" / "screenshot_0.png"
 
-# Android Control Prompt
 system_prompt = """
     You are now operating in Executable Language Grounding mode. Your goal is to help users accomplish tasks by suggesting executable actions that best fit their needs. Your skill set includes both basic and custom actions:
 
@@ -142,8 +139,6 @@ def main() -> None:
     audio_path = require_file(args.audio_path, "Audio input")
     image_path = require_file(args.image_path, "Image input")
 
-    # librosa imports numba through qwen-omni-utils. Some shared Conda installs
-    # have a read-only package cache, so keep numba's generated cache in /tmp.
     os.environ.setdefault(
         "NUMBA_CACHE_DIR",
         str(Path(tempfile.gettempdir()) / "steer_omni_numba_cache"),
@@ -169,10 +164,6 @@ def main() -> None:
             "transformers, qwen-omni-utils, torchvision, and accelerate."
         ) from exc
 
-    # transformers 5.14.1 omits the concrete thinker decoder class from the
-    # composite model's no-split list. Without this guard, device_map="cuda:0"
-    # can put one decoder layer's attention and norms/MLP on different GPUs,
-    # causing a cuda:0/cuda:1 residual-add failure during generation.
     thinker_decoder_class = "Qwen3OmniMoeThinkerTextDecoderLayer"
     no_split_modules = set(
         Qwen3OmniMoeForConditionalGeneration._no_split_modules or []
@@ -191,8 +182,6 @@ def main() -> None:
             "compatible with the installed torch build is required."
         ) from exc
 
-    # This task needs only text actions. Skipping the talker and waveform decoder
-    # avoids loading roughly 10 GB of audio-output weights.
     model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(
         model_path,
         dtype="auto",
@@ -232,7 +221,6 @@ def main() -> None:
             thinker_max_new_tokens=args.max_new_tokens,
         )
 
-    # With audio output disabled, generate() returns the thinker token tensor.
     generated_ids = generated_ids[:, inputs["input_ids"].shape[1] :]
     response = processor.batch_decode(
         generated_ids,

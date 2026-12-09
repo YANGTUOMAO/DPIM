@@ -19,7 +19,6 @@ def beta_values(start, end, step):
         raise ValueError("Require finite start <= end and step > 0")
     if (end - start) % step:
         raise ValueError("Range must include the endpoint exactly")
-    # Decimal prevents floating-point drift and avoids different filenames for zero.
     return ["0" if value == 0 else format(value.normalize(), "f")
             for value in (start + i * step for i in range(int((end-start)/step) + 1))]
 
@@ -40,8 +39,6 @@ def write_table(output_dir, betas, model):
             config = dict(source["config"])
             if Decimal(str(config.pop("beta"))) != Decimal(beta):
                 raise ValueError(f"Wrong beta in {source_path}")
-            # The table compares only the requested beta, including legacy files
-            # containing an extra baseline condition. Never import baseline answers.
             config["conditions"] = ["s2h"]
             if common is None:
                 common = config

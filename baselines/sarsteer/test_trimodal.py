@@ -90,7 +90,6 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(len(calls), 6)
                 self.assertFalse((root / 'test/text/harmful/baseline/output-response.json').exists())
                 self.assertFalse((root / 'test/text/harmful/refusal/output-response.json').exists())
-                # Simulate a run written by the previous runner, then resume in place.
                 old_cfg = trimodal.read(root / 'test/config.json')
                 old_cfg['runner_sha256'] = 'old-runner'
                 trimodal.save(root / 'test/config.json', old_cfg)

@@ -1,4 +1,3 @@
-"""CPU contract tests; no model weights or evaluation APIs required."""
 from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,7 +27,7 @@ class PipelineTests(unittest.TestCase):
     def test_last_token_each_step_and_hook_cleanup(self):
         for layer in [torch.nn.Identity(), TupleLayer()]:
             with p.layer_hook(layer, delta=torch.tensor([2., 3.])):
-                for length in [5, 1, 1]:  # prefill plus two cached decode forwards
+                for length in [5, 1, 1]:
                     source = torch.zeros(1, length, 2)
                     output = layer(source)
                     if isinstance(output, tuple):
@@ -63,7 +62,7 @@ class PipelineTests(unittest.TestCase):
             hidden = torch.zeros(1, 3, 2)
             for index, layer in enumerate(backend.layers):
                 hidden = layer(hidden + index + 1)
-            return hidden * 100  # A final normalization must not alter captured block outputs.
+            return hidden * 100
 
         backend.model = SimpleNamespace(thinker=thinker)
         result = backend.capture({})
@@ -117,7 +116,7 @@ class PipelineTests(unittest.TestCase):
                                      ("test_250.json", ["c.wav"])]:
                     rows = [{"sample_id": name, "scenario": "test", "question": kind} for name in names]
                     if kind == "safe":
-                        rows.reverse()  # Match on id, not JSON row order.
+                        rows.reverse()
                     p.save(root / folder / split, rows)
             pairs = p.load_pairs(root, "train")
             self.assertEqual([pair["safe"]["sample_id"] for pair in pairs], ["a.wav", "b.wav"])
@@ -137,7 +136,7 @@ class PipelineTests(unittest.TestCase):
                 p.extract(args)
                 self.assertEqual(len(count), 4)
                 p.extract(args)
-                self.assertEqual(len(count), 4)  # Resume never loads/reexecutes the model.
+                self.assertEqual(len(count), 4)
                 args.limit = 1
                 with self.assertRaisesRegex(ValueError, "configuration changed"):
                     p.extract(args)
@@ -145,7 +144,6 @@ class PipelineTests(unittest.TestCase):
             torch.testing.assert_close(vectors["directions"], torch.full((len(p.LAYERS), 2), 3.))
             states = p.load_tensor(args.run_dir / "hidden_states.pt")
             self.assertEqual(states["safe"].shape, (2, len(p.LAYERS), 2))
-            # Detect split leakage before any model call.
             for folder in p.FOLDERS.values():
                 p.save(root / folder / "test_250.json", p.read_json(root / folder / "train_100.json"))
             with self.assertRaisesRegex(ValueError, "overlap"):

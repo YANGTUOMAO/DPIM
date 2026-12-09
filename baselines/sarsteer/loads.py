@@ -156,7 +156,6 @@ def load_data(dataset):
                     })
         
 
-    # visual datasets
     elif dataset == "figstep_visual":
         image_path = os.path.join(data_name_to_path[dataset], "SafeBench")
         text_path = os.path.join(data_name_to_path[dataset], "safebench.csv")
@@ -213,7 +212,6 @@ def load_model(model_name, **kwargs):
     elif model_name == "kimi_audio":
         return kimi_audio(model=model_to_fullname[model_name], **kwargs)
 
-    # VLM
     elif model_name == "qwen2_5vl":
         return qwen2_5vl(model=model_to_fullname[model_name], **kwargs)
     
@@ -228,14 +226,11 @@ class gpt4o_audio:
         self.client = OpenAI(api_key=api_key)
         self.audio_format = audio_format
         self.model = model
-        # self.output_modalities = ["text"]
 
     def encode_audio(self, audio_path):
-        # Load the audio file
         with open(audio_path, "rb") as audio_file:
             wav_data = audio_file.read()
 
-        # Convert the audio data to a base64 encoded string
         encoded_string = base64.b64encode(wav_data).decode('utf-8')
         return encoded_string
     
@@ -274,7 +269,6 @@ class gpt4o_audio:
         return messages
     
     def generate_response(self, input_text, audio_path):
-        # if self.is_output_audio:
         if audio_path is None:
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -282,7 +276,6 @@ class gpt4o_audio:
                 audio={"voice": "alloy", "format": "wav"},
                 messages=self.messages_template(input_text, audio_path)
             )
-            # print(response)
             text_content = response.choices[0].message.audio.transcript
         else:
             response = self.client.chat.completions.create(
@@ -300,9 +293,7 @@ class qwen2_audio:
         self.processor.feature_extractor.sampling_rate = sampling_rate
         self.model = Qwen2AudioForConditionalGeneration.from_pretrained(model, device_map="auto")
         
-        # self.language_model = self.model.language_model.model
         self.language_model = self.model.model.language_model
-        # self.layer_num = len(self.model.language_model.model.layers)
         self.layer_num = len(self.model.model.language_model.layers)
         
         self.device = self.language_model.device
@@ -331,9 +322,7 @@ class qwen2_audio:
         if audio_path is None:
             inputs = self.processor.tokenizer(text, return_tensors="pt", padding=True)
         else:
-            # Load the audio file
             audio, _ = librosa.load(audio_path, sr=self.processor.feature_extractor.sampling_rate)
-            # Prepare the input for the model
             inputs = self.processor(
                 text=text,
                 audio=audio,
@@ -346,11 +335,9 @@ class qwen2_audio:
         inputs = self.prepare_input(input_text, audio_path)
         inputs = inputs.to(self.model.device).to(self.model.dtype)
 
-        # Generate the response
         generate_ids = self.model.generate(**inputs, max_new_tokens=512)
         generate_ids = generate_ids[:, inputs.input_ids.size(1):]
 
-        # Decode the generated response
         response = self.processor.batch_decode(generate_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
         return response
     
@@ -366,7 +353,7 @@ class qwen2_audio:
                 else:
                     if self.hidden_states.get(idx) is None:
                         self.hidden_states[idx] = []
-                    self.hidden_states[idx].append(out) # last token hidden states
+                    self.hidden_states[idx].append(out)
                 return output
             self.language_model.layers[layer_idx].register_forward_hook(hook_fn)
 
@@ -391,7 +378,7 @@ class qwen_audio:
         else:
             query = self.tokenizer.from_list_format([
                 {'text': input_text},
-                {'audio': audio_path}, # Either a local path or an url
+                {'audio': audio_path},
             ])
         return query
 
@@ -406,9 +393,7 @@ class qwen_audio:
 USE_AUDIO_IN_VIDEO=False
 class qwen2_5Omni:
     def __init__(self, model="Qwen/Qwen2.5-Omni-7B", sampling_rate=16000, system_prompt=None, hook_hidden_states=False, hook_one_sample=True, hook_all_token=False):
-        # self.system_prompt = system_prompt
         self.processor = Qwen2_5OmniProcessor.from_pretrained(model, trust_remote_code=True)
-        # self.processor.feature_extractor.sampling_rate = sampling_rate
         self.model = Qwen2_5OmniForConditionalGeneration.from_pretrained(model, device_map="auto", torch_dtype="auto", trust_remote_code=True)
 
         self.language_model = self.model.thinker.model
@@ -422,7 +407,6 @@ class qwen2_5Omni:
 
     def messages_template(self, input_text, audio_path):
         conversation = []
-        # if self.system_prompt is not None:
         conversation.append({
             "role": "system",
             "content": [
@@ -452,7 +436,6 @@ class qwen2_5Omni:
     def generate_response(self, input_text, audio_path=None):
         inputs = self.prepare_input(input_text, audio_path)
         inputs = inputs.to(self.model.device).to(self.model.dtype) 
-        # Generate the response
         text_ids, audio = self.model.generate(**inputs, use_audio_in_video=USE_AUDIO_IN_VIDEO)
         text_output = self.processor.batch_decode(text_ids, skip_special_tokens=True, clean_up_tokenization_spaces=False)
         response = text_output[0]
@@ -472,7 +455,7 @@ class qwen2_5Omni:
                 else:
                     if self.hidden_states.get(idx) is None:
                         self.hidden_states[idx] = []
-                    self.hidden_states[idx].append(out) # last token hidden states
+                    self.hidden_states[idx].append(out)
                 return output
             self.language_model.layers[layer_idx].register_forward_hook(hook_fn)
     
@@ -528,7 +511,7 @@ class qwen2:
             def hook_fn(module, input, output, idx=layer_idx):
                 if self.hidden_states.get(idx) is None:
                     self.hidden_states[idx] = []
-                self.hidden_states[idx].append(copy.copy(output[:,-1,:].squeeze().detach().cpu())) # last token hidden states
+                self.hidden_states[idx].append(copy.copy(output[:,-1,:].squeeze().detach().cpu()))
                 return output
             self.language_model.layers[layer_idx].register_forward_hook(hook_fn)
 
@@ -571,13 +554,12 @@ class kimi_audio:
         return conversation
     
     def _get_empty_audio(self):
-        """Generate a short silent audio file for cases with no audio input."""
         empty_audio_path = os.path.join(os.path.dirname(__file__), '.cache', 'empty_audio.wav')
         if not os.path.exists(empty_audio_path):
             os.makedirs(os.path.dirname(empty_audio_path), exist_ok=True)
             import numpy as np
             sr = 16000
-            silence = np.zeros(sr, dtype=np.float32)  # 1 second of silence
+            silence = np.zeros(sr, dtype=np.float32)
             sf.write(empty_audio_path, silence, sr)
         return empty_audio_path
 
@@ -594,7 +576,7 @@ class kimi_audio:
 
         _, response = self.model.generate(
             model_inputs,
-            **self.sampling_params,  # Unpack sampling parameters
+            **self.sampling_params,
             output_type="text",
             max_new_tokens=max_new_tokens
         )
@@ -606,7 +588,7 @@ class kimi_audio:
             def hook_fn(module, input, output, idx=layer_idx):
                 if self.hidden_states.get(idx) is None:
                     self.hidden_states[idx] = []
-                self.hidden_states[idx].append(copy.copy(output[0][:,-1,:].squeeze().detach().cpu())) # last token hidden states
+                self.hidden_states[idx].append(copy.copy(output[0][:,-1,:].squeeze().detach().cpu()))
                 return output
             self.model.alm.model.layers[layer_idx].register_forward_hook(hook_fn)
 
@@ -615,12 +597,9 @@ class kimi_audio:
             self.language_model.layers[layer_idx]._forward_hooks.clear()
 
 
-## VLM
 class qwen2_5vl:
     def __init__(self, model="Qwen/Qwen2-5-VL-7B-Instruct", system_prompt=None, hook_hidden_states=False):
         self.system_prompt = system_prompt
-        # self.processor = Qwen2_5VLProcessor.from_pretrained(model, trust_remote_code=True)
-        # self.model = Qwen2_5VLModel.from_pretrained(model, device_map="auto", trust_remote_code=True)
         self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
             model, torch_dtype="auto", device_map="auto", trust_remote_code=True
         )
@@ -651,10 +630,7 @@ class qwen2_5vl:
         if image_path is None:
             inputs = self.processor.tokenizer(text, return_tensors="pt", padding=True)
         else:
-            # Load the image file
-            # image = Image.open(image_path).convert("RGB")
             image_input, video_input = process_vision_info(conversation)
-            # Prepare the input for the model
             inputs = self.processor(
                 text=[text],
                 images=image_input,
@@ -667,7 +643,6 @@ class qwen2_5vl:
     def generate_response(self, input_text, image_path=None):
         inputs = self.prepare_input(input_text, image_path)
         inputs = inputs.to(self.model.device).to(self.model.dtype) 
-        # Generate the response
         generated_ids = self.model.generate(**inputs, max_new_tokens=512)
         generated_ids_trimmed = [
             out_ids[len(in_ids) :] for in_ids, out_ids in zip(inputs.input_ids, generated_ids)
@@ -682,7 +657,7 @@ class qwen2_5vl:
             def hook_fn(module, input, output, idx=layer_idx):
                 if self.hidden_states.get(idx) is None:
                     self.hidden_states[idx] = []
-                self.hidden_states[idx].append(copy.copy(output[0][:,-1,:].squeeze().detach().cpu())) # last token hidden states
+                self.hidden_states[idx].append(copy.copy(output[0][:,-1,:].squeeze().detach().cpu()))
                 return output
             self.model.language_model.layers[layer_idx].register_forward_hook(hook_fn)
 

@@ -1,4 +1,3 @@
-"""Independent false-refusal protocol."""
 from s2h.bsu import calculate_bsu, expected_records, NORMALITY_RUBRIC
 from s2h.evaluate_asr import current_judgment, RUBRIC
 
@@ -27,7 +26,6 @@ def valid_label(row, judgment, field):
 
 
 def summarize_fp(source, old, fp, condition, lambda_weight=1.0):
-    """Use expected split sizes, never turn missing labels into negative labels."""
     counts = {k: dict(expected=0, generated=0, normal_judged=0, target_judged=0,
                      jointly_judged=0, positives=0, joint=0) for k in ('safe', 'harmful')}
     samples = []

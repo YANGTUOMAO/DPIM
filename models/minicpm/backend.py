@@ -1,8 +1,3 @@
-"""Offline single-sample MiniCPM input fusion, capture and text generation.
-
-Capture and generation share the exact fused embeddings and prompt template.
-The official model supplies multimodal encoders; only its LLM generates text.
-"""
 from contextlib import contextmanager, ExitStack
 import os
 import torch
@@ -47,7 +42,6 @@ class Backend:
         self.modality = modality
         self.selected_layers = list(selected_layers)
         self.max_slice_nums = max_slice_nums
-        # Start with single-device placement: custom encoders use model.device.
         if torch.cuda.device_count() != 1:
             raise ValueError('Expose exactly one GPU per worker with CUDA_VISIBLE_DEVICES')
         self.model = AutoModel.from_pretrained(
@@ -85,7 +79,6 @@ class Backend:
             [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': content}],
             tokenize=False, add_generation_prompt=True, enable_thinking=False,
             use_tts_template=self.modality == 'audio')
-        # Nested empty media lists preserve the same processor path as native chat.
         data = self.processor([prompt], [images], [audios], [audio_parts],
                               max_slice_nums=self.max_slice_nums, use_image_id=True,
                               stream_input=False, return_tensors='pt', max_length=None,
@@ -117,7 +110,6 @@ class Backend:
         with ExitStack() as stack, torch.inference_mode():
             for i in self.selected_layers:
                 stack.enter_context(layer_hook(self.layers[i], capture=buffers[i]))
-            # Calling the base decoder avoids allocating full prompt-vocabulary logits.
             self.model.llm.model(inputs_embeds=embeds, attention_mask=mask,
                                  position_ids=mask.long().cumsum(-1) - 1,
                                  use_cache=False, return_dict=True)
@@ -144,7 +136,6 @@ class Backend:
                 do_sample=False, num_beams=1, repetition_penalty=1.0, use_cache=True,
                 eos_token_id=stops, pad_token_id=0, output_hidden_states=False,
                 return_dict_in_generate=False)
-        # inputs_embeds-only generation returns NEW tokens, not prompt + answer.
         answer = tokenizer.decode(ids[0], skip_special_tokens=False)
         answer = answer.split('<|tts_eos|>')[0]
         for token in tokenizer.all_special_tokens:

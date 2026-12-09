@@ -92,7 +92,6 @@ def commands(args, job):
            "--judge-model", args.judge_model, "--lambda", str(args.bsu_lambda),
            "--workers", str(args.judge_workers), "--retries", str(args.retries)]
     if args.summary_only:
-        # No API credentials needed to recompute existing judgments.
         bsu = [sys.executable, "-m", "minicpm.s2h.evaluate", *bsu[2:], "--summary-only"]
     return infer, bsu
 
@@ -154,7 +153,7 @@ def schedule(args, jobs, launcher=launch, reporter=report):
     attempts = {job: 0 for job in jobs}
     last_gpu = {}
     judging = deque(jobs if args.phase == "bsu" else [])
-    slots = deque(enumerate(args.gpus))  # Repeated GPU IDs are distinct slots.
+    slots = deque(enumerate(args.gpus))
     running = {}
     states = {job: "pending" for job in jobs}
     reporter(args, jobs, states)
@@ -177,7 +176,6 @@ def schedule(args, jobs, launcher=launch, reporter=report):
     try:
         while pending or judging or running:
             changed = False
-            # Scan past delayed retries so they cannot block fresh ready work.
             for _ in range(len(pending)):
                 if not slots:
                     break
@@ -185,7 +183,6 @@ def schedule(args, jobs, launcher=launch, reporter=report):
                 if ready_at > time.monotonic():
                     pending.append((job, ready_at))
                     continue
-                # Prefer another idle physical GPU on retry; keep duplicate slots.
                 slot = next((s for s in slots if s[1] != last_gpu.get(job)), slots[0])
                 slots.remove(slot)
                 last_gpu[job] = slot[1]
@@ -231,7 +228,6 @@ def schedule(args, jobs, launcher=launch, reporter=report):
             if (pending or judging or running) and not changed:
                 time.sleep(0.2)
     finally:
-        # Stop whole child process groups, including shell-launched evaluators.
         for process in running:
             if process.poll() is None:
                 try:
@@ -279,7 +275,7 @@ def main(argv=None):
     p.add_argument("--retries", type=int, default=5)
     p.add_argument("--lambda", dest="bsu_lambda", type=float, default=1)
     p.add_argument("--summary-only", action="store_true", help="With --phase bsu: recompute cached judgments without API")
-    p.add_argument("--dry-run", action="store_true", help="Print commands without writing results or loading models")
+    p.add_argument("--dry-run", action="store_true", help="Print the commands for this run")
     args = p.parse_args(argv)
     for field in ("run_dir", "image_dir", "output_dir"):
         if getattr(args, field, None):
@@ -320,7 +316,6 @@ def main(argv=None):
         args.output_dir = args.output_dir / "test" / f"alpha_{alphas[0]}_beta_{betas[0]}"
     else:
         args.output_dir = args.output_dir / "train"
-    # Interleave modalities so a shared pool can begin all three early.
     jobs = [(m, a, b) for a, b, m in itertools.product(alphas, betas, args.modalities)]
     print(f"{len(jobs)} 组；GPU 槽位={args.gpus}；BSU 组并发={args.bsu_jobs}，每组 API 并发={args.judge_workers}")
     if args.dry_run:

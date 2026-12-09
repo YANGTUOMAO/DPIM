@@ -1,4 +1,3 @@
-"""Read saved answers for scheduler progress; never count resumed work as new speed."""
 import time
 
 from tqdm import tqdm

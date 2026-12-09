@@ -1,4 +1,3 @@
-"""Judge switching retains successes and retries only pending calls, without APIs."""
 import copy
 import os
 from pathlib import Path

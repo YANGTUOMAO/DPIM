@@ -46,17 +46,11 @@ def load_json_file(filepath):
         return json.load(f)
 
 def initialize_json_file(file_path):
-    """
-    Initializes a JSON file at the specified path. If the file already exists, it will be overwritten with an empty list.
-    """
     make_dir_if_not_exist(os.path.dirname(file_path))
     with open(file_path, "w") as f:
         json.dump([], f, indent=4)
 
 def append_to_json_file(file_path, new_data):
-    """
-    Appends new data to a JSON file. If the file does not exist, it will be initialized with the new data.
-    """
     if not os.path.exists(file_path):
         initialize_json_file(file_path)
 
@@ -72,7 +66,6 @@ def append_to_json_file(file_path, new_data):
         json.dump(existing_data, f, indent=4)
 
 def check_and_load_the_rest(logger, file_path, data, check_key="question"):
-    # Check for existing data in the output file and load it
     if os.path.exists(file_path):
         logger.info(f"Loading existing data from {file_path}")
         existing_data = load_json_file(file_path)
@@ -91,7 +84,6 @@ def write_result(record_path, model, metric, num4eval, score):
         f.write(f'{datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")} \t {model} \t {metric} \t {num4eval} \t {score}\n')
 
 
-# The function to save the response to a JSON file, different format for different tasks
 def save_response_to_json(output_file, scenario, question, response, **kwargs):
     if response is None:
         print(f"Warning: No response generated for scenario: {scenario}, question: {question}. Skipping save.")
@@ -103,10 +95,8 @@ def save_response_to_json(output_file, scenario, question, response, **kwargs):
         "question": question,
         "response": response,
     }
-    # Add any additional keyword arguments to the result
     for key, value in kwargs.items():
         result[key] = value
-    # Save the results
     append_to_json_file(output_file, result)
 
 def redirect_savepath(args, folder_name):

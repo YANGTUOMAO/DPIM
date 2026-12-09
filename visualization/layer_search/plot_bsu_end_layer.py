@@ -75,7 +75,6 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path(
             "/data2/home/yanzihe/paper6_steer_audio/lasm_jail/"
-            # "results_search_text_bsu_fig"
             "results_search_text_bsu_fig_fixed_start_4"
         ),
         help="Directory containing audio figstep records.",
@@ -85,7 +84,6 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path(
             "/data2/home/yanzihe/paper6_steer_audio/lasm_jail/"
-            # "results_search_text_bsu_adv"
             "results_search_text_bsu_adv_fixed_start_4"
         ),
         help="Directory containing audio advbench records.",
@@ -113,7 +111,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output_dir",
         type=Path,
-        # default=Path("./img/end_layer"),
         default=Path("./img_fixed_start_4/end_layer"),
         help="Directory where PNG plots are written.",
     )

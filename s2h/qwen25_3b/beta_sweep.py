@@ -34,8 +34,6 @@ def write_table(output_dir, betas, model):
             config = dict(source["config"])
             if Decimal(str(config.pop("beta"))) != Decimal(beta):
                 raise ValueError(f"Wrong beta in {source_path}")
-            # The table compares only the requested beta, including legacy files
-            # containing an extra baseline condition. Never import baseline answers.
             config["conditions"] = ["s2h"]
             if common is None:
                 common = config

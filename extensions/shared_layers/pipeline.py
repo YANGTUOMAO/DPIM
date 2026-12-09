@@ -25,7 +25,6 @@ def sample_id(row):
 
 
 def clean(value):
-    # Existing vision inputs carry renderer validation metadata; do not emit it.
     if isinstance(value, dict):
         return {k: clean(v) for k, v in value.items() if not k.endswith("sha256")}
     if isinstance(value, list):
@@ -96,7 +95,6 @@ def generate(backend, row, vectors, beta, max_new_tokens):
         if beta != 0:
             for layer, direction in zip(vectors["layers"], vectors["directions"]):
                 stack.enter_context(layer_hook(backend.layers[layer], delta=beta * direction))
-        # Existing modality backend handles input and decoding. Disable its own hooks.
         return backend.generate(row, None, 0.0, max_new_tokens)
 
 
