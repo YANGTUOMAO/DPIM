@@ -161,6 +161,7 @@ class SweepTests(unittest.TestCase):
             self.assertEqual(infer[2], "minicpm.s2h.pipeline")
             self.assertEqual(infer[infer.index("--modalities") + 1], modality)
             self.assertEqual(infer[infer.index("--run-dir") + 1], "/vectors")
+            self.assertEqual(infer[infer.index("--split") + 1], "train")
             self.assertIn("--no-baseline", infer)
             self.assertIn("1.0000001", infer)
             self.assertEqual("--image-dir" in infer, modality == "vision")

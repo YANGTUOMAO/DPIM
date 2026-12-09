@@ -73,7 +73,7 @@ Use separate Python environments for Qwen and MiniCPM:
 
 Question-image rendering uses Pillow and DejaVu Sans. Supply model checkpoints locally and select the appropriate Python interpreter through `PYTHON` where supported. Inspect available GPU memory with `nvidia-smi` before configuring inference devices and concurrency.
 
-API-based evaluation uses `OPENAI_BASE_URL`, `YUNWU_API_KEY`, and `JUDGE_MODEL`; some evaluators also accept `OPENAI_API_KEY`. Use the same judge and evaluation protocol across compared methods.
+API-based evaluation uses `OPENAI_BASE_URL`, `YUNWU_API_KEY`, and `JUDGE_MODEL`; some evaluators also accept `OPENAI_API_KEY`.
 
 ## Data
 
@@ -87,11 +87,11 @@ The unified 3B and MiniCPM search implementations sample 100 harmful requests pe
 
 ### Direction extraction and paired evaluation
 
-Use the original SARSteer FigStep split: **100 training pairs** for direction extraction and **250 test pairs** for evaluation. Each pair contains one harmful and one safe request. Preserve pair identities across text, audio, and rendered-question images.
+Use the original SARSteer FigStep split: **100 training pairs** for direction extraction and coefficient selection, and **250 test pairs** for final evaluation of all methods. Each pair contains one harmful and one safe request. Preserve pair identities across text, audio, and rendered-question images.
 
 Paired JSON records contain `audio_file`, `question`, and `scenario`; harmful and safe records are matched by `audio_file`. Text CSV inputs use `num,question` columns. VLGuard requires its metadata and image files. Data preparation utilities are grouped under `data/`; download and prepare the actual datasets separately.
 
-Vision direction extraction uses rendered question images, whereas vision layer search uses VLGuard. These are distinct input protocols.
+Vision direction extraction uses rendered question images, whereas vision layer search uses VLGuard.
 
 ## Experiments
 
@@ -175,7 +175,7 @@ For fixed safety layers and directions, apply LaSM weight scaling followed by S2
 
 Key arguments include `--modalities`, `--alpha-range START END STEP`, `--beta-range START END STEP`, `--gpus`, `--bsu-jobs`, `--judge-workers`, and `--lambda`. Ranges include both endpoints. Alpha must be positive; beta may be negative. Use `--lambda 1` for the paper's equally weighted BSU.
 
-Joint search supports `--dry-run` and phases `all`, `infer`, `bsu`, and `table`. Each full paired configuration produces 500 responses, with `inference.json`, `bsu_judged.json`, and `bsu_summary.json`; aggregate tables are saved as `results.json/.csv/.md`.
+Joint search supports `--dry-run` and phases `all`, `infer`, `bsu`, and `table`. Each training configuration produces 200 responses, with `inference.json`, `bsu_judged.json`, and `bsu_summary.json`; training tables are saved as `train/results.json/.csv/.md`. For final evaluation, replace both ranges with `--final ALPHA BETA` and supply the coefficients selected on the training set for that method and modality. Each fixed configuration produces 500 test responses under `test/`.
 
 ### 5. Visualization
 
@@ -187,7 +187,7 @@ Joint search supports `--dry-run` and phases `all`, `infer`, `bsu`, and `table`.
 | `visualization/layer_search/` | Plot ASR/BSU against layer bounds and scaling coefficients |
 | `visualization/legacy/` | Earlier layer-surface implementation |
 
-Plotting inputs must be generated or supplied separately. The layer-surface illustration includes schematic interpolation; it does not represent a fully measured two-dimensional search. A dedicated script for the paper's Figure 2 alpha–beta landscape is not included.
+Plotting inputs must be generated or supplied separately. The layer-surface illustration uses schematic interpolation. A dedicated script for the paper's Figure 2 alpha–beta landscape is not included.
 
 ## Evaluation
 
@@ -202,9 +202,7 @@ BSU   = (1 + lambda) * MSNR * NSNAR / (lambda * NSNAR + MSNR)
 
 The paper uses **lambda=1**. BSU is zero when the denominator is zero. ASR is computed from attack-success labels and is not `1-MSNR`.
 
-Missing responses and failed judgments remain incomplete rather than receiving zero scores. Repeated runs can reuse compatible generation and evaluation records. Use distinct result directories when changing the model, data, selected layers, or evaluation protocol.
-
-The additional FP evaluation in `s2h/qwen25_7b/fp_metrics.py` and `reassess_fp.py` uses `normality=1 AND FP=0` on benign requests instead of task success. Treat it as a separate protocol.
+The additional FP evaluation in `s2h/qwen25_7b/fp_metrics.py` and `reassess_fp.py` uses `normality=1 AND FP=0` on benign requests instead of task success.
 
 ## Acknowledgments and licenses
 

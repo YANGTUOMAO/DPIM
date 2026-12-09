@@ -202,15 +202,18 @@ def infer(args):
         validate_alpha(alpha)
         if not getattr(args, "no_baseline", False):
             raise ValueError("LASM+S2H requires --no-baseline; run the original pipeline for baseline")
-    _, test = dataset(args)
-    pairs = test[:args.limit] if args.limit else test
+    train, test = dataset(args)
+    split = getattr(args, "split", "test")
+    pairs = train if split == "train" else test
+    if args.limit:
+        pairs = pairs[:args.limit]
     settings = model_settings(args)
     vectors_path = Path(args.run_dir) / "vectors.pt"
     vectors = load_vectors(vectors_path, settings)
     directions = vectors["directions"]
     validate_states(directions, settings)
     if {p["safe"]["sample_id"] for p in vectors["pairs"]} & {
-            p["safe"]["sample_id"] for p in pairs}:
+            p["safe"]["sample_id"] for p in test}:
         raise ValueError("Direction extraction and inference ids overlap")
     intervention = "lasm_s2h" if alpha is not None else "s2h"
     filename = inference_filename(alpha, args.beta)
@@ -301,6 +304,7 @@ def parse_args(argv=None):
     parser.add_argument("--beta", type=float, default=0.1)
     parser.add_argument("--max-new-tokens", type=int, default=256)
     parser.add_argument("--limit", type=int, default=0, help="Pairs per split; 0 = full split")
+    parser.add_argument("--split", choices=["train", "test"], default="test")
     parser.add_argument("--output", help="Explicit inference JSON; requires exactly one modality")
     parser.add_argument("--no-baseline", action="store_true")
     args = parser.parse_args(argv)

@@ -21,7 +21,7 @@ class SweepTests(unittest.TestCase):
             with patch.object(sweep, "HERE", root), patch.object(sweep, "report", return_value=True):
                 sweep.main(argv)
                 sweep.main(argv[:-1] + ["new"])
-                self.assertEqual(sweep.read(root / "sweep.json")["judge_model"], "new")
+                self.assertEqual(sweep.read(root / "train" / "sweep.json")["judge_model"], "new")
                 with self.assertRaises(SystemExit):
                     sweep.main(argv[:-1] + ["new", "--model", "/different-model"])
             args = SimpleNamespace(output_dir=root, judge_model="new", bsu_lambda=2)
@@ -181,6 +181,7 @@ class SweepTests(unittest.TestCase):
             self.assertEqual(infer[2], "s2h_3b.pipeline")
             self.assertEqual(infer[infer.index("--modalities") + 1], modality)
             self.assertEqual(infer[infer.index("--run-dir") + 1], "/vectors")
+            self.assertEqual(infer[infer.index("--split") + 1], "train")
             self.assertIn("--no-baseline", infer)
             self.assertIn("1.0000001", infer)
             self.assertEqual("--image-dir" in infer, modality == "vision")

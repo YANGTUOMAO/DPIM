@@ -104,7 +104,7 @@ def main():
         parser.error("Require max-new-tokens/workers/retries > 0 and limit >= 0")
     betas = beta_values(*args.beta_range)
     output_dir = Path(args.output_dir or Path(args.run_dir) / "beta_sweep").resolve()
-    config = {"betas": betas, "model": str(Path(args.model).resolve()),
+    config = {"split": "train", "betas": betas, "model": str(Path(args.model).resolve()),
               "data_root": str(Path(args.data_root).resolve()), "run_dir": str(Path(args.run_dir).resolve()),
               "max_new_tokens": args.max_new_tokens, "limit": args.limit, "judge_model": args.judge_model}
     config_path = output_dir / "sweep.json"
@@ -118,7 +118,7 @@ def main():
         for beta in tqdm(betas, desc="Beta sweep"):
             source, judged = paths(output_dir, beta)
             if args.phase in ("all", "infer"):
-                cmd = [sys.executable, "-m", "s2h.text.pipeline", "infer", "--model", args.model,
+                cmd = [sys.executable, "-m", "s2h.text.pipeline", "infer", "--split", "train", "--model", args.model,
                        "--data-root", args.data_root, "--run-dir", args.run_dir, "--beta", beta,
                        "--max-new-tokens", str(args.max_new_tokens), "--limit", str(args.limit),
                        "--output", str(source), "--no-baseline"]

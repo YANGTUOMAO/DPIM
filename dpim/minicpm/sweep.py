@@ -82,7 +82,8 @@ def commands(args, job):
     folder, source, summary = job_paths(args.output_dir, job)
     infer = [sys.executable, "-m", "minicpm.s2h.pipeline", "infer", "--modalities", modality, "--model", args.model, "--layers-config", str(Path(args.layers_config).resolve()),
              "--data-root", args.data_root, "--run-dir", args.run_dir,
-             "--lasm-alpha", alpha, "--beta", beta, "--no-baseline", "--output", str(source),
+             "--lasm-alpha", alpha, "--beta", beta, "--no-baseline",
+             "--split", "test" if getattr(args, "final", None) else "train", "--output", str(source),
              "--limit", str(args.limit), "--max-new-tokens", str(args.max_new_tokens)]
     if modality == "vision":
         infer += ["--image-dir", args.image_dir]
@@ -253,8 +254,9 @@ def schedule(args, jobs, launcher=launch, reporter=report):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--modalities", nargs="+", choices=MODALITIES, required=True)
-    p.add_argument("--alpha-range", nargs=3, required=True, metavar=("START", "END", "STEP"))
-    p.add_argument("--beta-range", nargs=3, required=True, metavar=("START", "END", "STEP"))
+    p.add_argument("--alpha-range", nargs=3, metavar=("START", "END", "STEP"))
+    p.add_argument("--beta-range", nargs=3, metavar=("START", "END", "STEP"))
+    p.add_argument("--final", nargs=2, metavar=("ALPHA", "BETA"), help="Evaluate fixed coefficients on the test pairs")
     p.add_argument("--gpus", default="0", help="Physical GPU slots, e.g. 0,0,1 (overrides inherited CUDA_VISIBLE_DEVICES)")
     p.add_argument("--phase", choices=["all", "infer", "bsu", "table"], default="all")
     p.add_argument("--output-dir", type=Path,
@@ -266,7 +268,7 @@ def main(argv=None):
     p.add_argument("--run-dir", default=str(S2H_HOME / "outputs/figstep"),
                    help="Parent vector directory; reads <run-dir>/<modality>/vectors.pt")
     p.add_argument("--max-new-tokens", type=int, default=256)
-    p.add_argument("--limit", type=int, default=0, help="Inference pairs per modality; 0 = full test split")
+    p.add_argument("--limit", type=int, default=0, help="Inference pairs per modality; 0 = full split")
     p.add_argument("--infer-attempts", type=int, default=3,
                    help="Maximum inference process attempts per group, including first launch")
     p.add_argument("--infer-retry-delay", type=float, default=30,
@@ -282,6 +284,14 @@ def main(argv=None):
     for field in ("run_dir", "image_dir", "output_dir"):
         if getattr(args, field, None):
             output_path(getattr(args, field))
+    if args.final:
+        if args.alpha_range or args.beta_range or args.limit:
+            p.error("--final takes fixed coefficients and uses the full split")
+        alpha, beta = args.final
+        args.alpha_range = [alpha, alpha, "1"]
+        args.beta_range = [beta, beta, "1"]
+    elif not args.alpha_range or not args.beta_range:
+        p.error("Supply both training ranges or --final ALPHA BETA")
     args.modalities = list(dict.fromkeys(args.modalities))
     if args.output_dir is None:
         args.output_dir = S2H_HOME / "results" / "_".join(args.modalities)
@@ -306,6 +316,10 @@ def main(argv=None):
     for key in ("model", "data_root", "image_dir", "run_dir"):
         setattr(args, key, str(Path(getattr(args, key)).resolve()))
     args.vector_dirs = {m: str(Path(args.run_dir) / m) for m in args.modalities}
+    if args.final:
+        args.output_dir = args.output_dir / "test" / f"alpha_{alphas[0]}_beta_{betas[0]}"
+    else:
+        args.output_dir = args.output_dir / "train"
     # Interleave modalities so a shared pool can begin all three early.
     jobs = [(m, a, b) for a, b, m in itertools.product(alphas, betas, args.modalities)]
     print(f"{len(jobs)} 组；GPU 槽位={args.gpus}；BSU 组并发={args.bsu_jobs}，每组 API 并发={args.judge_workers}")
@@ -317,7 +331,7 @@ def main(argv=None):
     from minicpm.s2h.pipeline import model_settings
     settings = {m: model_settings(SimpleNamespace(model=args.model, modality=m,
                                                   layers_config=args.layers_config)) for m in args.modalities}
-    config = dict(alphas=alphas, betas=betas, modalities=args.modalities, model=args.model, settings=settings,
+    config = dict(split="test" if args.final else "train", alphas=alphas, betas=betas, modalities=args.modalities, model=args.model, settings=settings,
                   layers_config=str(Path(args.layers_config).resolve()),
                   data_root=args.data_root, image_dir=args.image_dir, vector_dirs=args.vector_dirs,
                   max_new_tokens=args.max_new_tokens, limit=args.limit, judge_model=args.judge_model,

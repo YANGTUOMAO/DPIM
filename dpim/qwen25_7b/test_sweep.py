@@ -157,6 +157,7 @@ class SweepTests(unittest.TestCase):
         for modality, module in sweep.MODULES.items():
             infer, bsu = sweep.commands(args, (modality, "1.0000001", "-0.05"))
             self.assertEqual(infer[2], module)
+            self.assertEqual(infer[infer.index("--split") + 1], "train")
             self.assertIn("--no-baseline", infer)
             self.assertIn("1.0000001", infer)
             self.assertEqual("--image-dir" in infer, modality == "vision")

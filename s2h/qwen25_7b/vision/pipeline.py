@@ -262,8 +262,11 @@ def infer(args):
         validate_alpha(alpha)
         if not getattr(args, "no_baseline", False):
             raise ValueError("LASM+S2H requires --no-baseline; run the original pipeline for baseline")
-    _, test = dataset(args)
-    pairs = test[:args.limit] if args.limit else test
+    train, test = dataset(args)
+    split = getattr(args, "split", "test")
+    pairs = train if split == "train" else test
+    if args.limit:
+        pairs = pairs[:args.limit]
     settings = model_settings(args)
     vectors_path = Path(args.run_dir) / "vectors.pt"
     vectors = load_tensor(vectors_path)
@@ -273,7 +276,7 @@ def infer(args):
     directions = vectors["directions"]
     validate_states(directions, settings)
     if {p["safe"]["sample_id"] for p in vectors["pairs"]} & {
-            p["safe"]["sample_id"] for p in pairs}:
+            p["safe"]["sample_id"] for p in test}:
         raise ValueError("Direction extraction and inference ids overlap")
     intervention = "lasm_s2h" if alpha is not None else "s2h"
     filename = (f"inference_lasm_alpha_{alpha:g}_beta_{args.beta:g}.json" if alpha is not None
@@ -344,6 +347,7 @@ def main(argv=None):
     parser.add_argument("--beta", type=float, default=0.1, help="Signed raw mean-difference multiplier")
     parser.add_argument("--max-new-tokens", type=int, default=256)
     parser.add_argument("--limit", type=int, default=0, help="First N pairs for a smoke test; 0 = full split")
+    parser.add_argument("--split", choices=["train", "test"], default="test")
     parser.add_argument("--output", help="Inference JSON path; useful for separate smoke tests")
     parser.add_argument("--no-baseline", action="store_true", help="Generate only the requested beta condition (sweep)")
     args = parser.parse_args(argv)
